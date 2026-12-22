@@ -1,0 +1,45 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Rena's Rentals",
+		"description": "One record per rental home"
+	},
+	"settings": {
+		"title": "Rena's Rentals",
+		"tagline": "SDSU Off-Campus Housing",
+		"timezone": "America/Los_Angeles"
+	},
+	"collections": [
+		{
+			"slug": "homes",
+			"label": "Homes",
+			"labelSingular": "Home",
+			"description": "One record per home. The homepage card and the details page both read it.",
+			"icon": "house",
+			"supports": ["drafts", "revisions", "preview"],
+			"urlPattern": "/{slug}-details",
+			"titleField": "address",
+			"admin": { "listColumns": ["rent", "availability", "available_date"] },
+			"fields": [
+				{ "slug": "address", "label": "Address", "type": "string", "required": true },
+				{ "slug": "rent", "label": "Rent per month", "type": "integer", "validation": { "min": 0 } },
+				{ "slug": "extra_person_fee", "label": "Extra person fee per month (leave empty to hide)", "type": "integer", "validation": { "min": 0 } },
+				{ "slug": "availability", "label": "Available or rented", "type": "select", "required": true, "defaultValue": "Available", "validation": { "options": ["Available", "Rented"] } },
+				{ "slug": "available_date", "label": "Available date (like Aug 5, 2027)", "type": "string" },
+				{ "slug": "home_type", "label": "Type (example: Full-Home Lease)", "type": "string" },
+				{ "slug": "beds", "label": "Bedrooms", "type": "number", "validation": { "min": 0 } },
+				{ "slug": "baths", "label": "Bathrooms", "type": "number", "validation": { "min": 0 } },
+				{ "slug": "parking", "label": "Parking (example: 4 vehicles)", "type": "string" },
+				{ "slug": "short_description", "label": "Short description", "type": "text", "options": { "rows": 2 } },
+				{ "slug": "walk", "label": "Distance to SDSU (example: 10-minute walk to SDSU)", "type": "string" },
+				{ "slug": "features", "label": "Features (one per line)", "type": "text", "options": { "rows": 10 } },
+				{ "slug": "video_url", "label": "Video link (YouTube)", "type": "url" },
+				{ "slug": "apply_url", "label": "Apply link", "type": "url" },
+				{ "slug": "city", "label": "City line", "type": "string", "defaultValue": "San Diego, California 92115" },
+				{ "slug": "position", "label": "Place on the homepage (1 is first)", "type": "integer", "indexed": true, "defaultValue": 99 },
+				{ "slug": "photos", "label": "Photos (click any photo to add, move or remove; number 1 is the main photo)", "type": "portableText" }
+			]
+		}
+	]
+}

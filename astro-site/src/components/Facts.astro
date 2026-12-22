@@ -1,0 +1,50 @@
+---
+import type { Home } from "../lib/homes";
+import Icon from "./Icon.astro";
+interface Props {
+	facts: Home["facts"];
+}
+---
+<ul class="facts">
+	{
+		Astro.props.facts.map((fact) => (
+			<li>
+				<Icon name={fact.icon} />
+				<strong>{fact.value}</strong>
+				{fact.label && <span>{fact.label}</span>}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.facts {
+		display: flex;
+		padding: var(--gap-tiny) var(--gap-hair);
+		border: var(--line) solid var(--color-soft-line);
+		border-radius: var(--round-large);
+		list-style: none;
+	}
+	li {
+		display: flex;
+		flex: 1 1 0;
+		align-items: center;
+		justify-content: center;
+		gap: var(--gap-tiny);
+		min-width: 0;
+		padding: var(--gap-hair) var(--gap-tiny);
+		color: var(--color-icon);
+	}
+	li + li {
+		border-left: var(--line) solid var(--color-soft-line);
+	}
+	strong {
+		color: var(--color-text);
+		font-size: var(--text-large);
+	}
+	span {
+		color: var(--color-text-soft);
+		font-size: var(--text-small);
+		font-weight: var(--weight-medium);
+	}
+</style>

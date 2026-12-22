@@ -1,0 +1,135 @@
+---
+import "../styles/settings.css";
+import "../styles/base.css";
+import { getSiteSettingsWithCacheHint } from "emdash";
+import { createPublicPageContext } from "emdash/page";
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
+import logo from "../assets/palm-logo.jpg";
+import { APPLY_URL } from "../lib/site";
+
+interface Props {
+	title: string;
+	description?: string;
+	image?: string;
+	/** On a details page: the homepage card to go back to. */
+	backTo?: string;
+	content?: { collection: string; id: string; slug?: string | null };
+}
+const { title, description, image, backTo, content } = Astro.props;
+const { data: settings, cacheHint } = await getSiteSettingsWithCacheHint();
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const siteName = settings.title || "Rena's Rentals";
+const tagline = settings.tagline || "SDSU Off-Campus Housing";
+const page = createPublicPageContext({
+	Astro,
+	kind: content ? "content" : "custom",
+	pageType: "website",
+	title,
+	pageTitle: title,
+	description: description ?? tagline,
+	image,
+	content,
+	siteName,
+});
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<link rel="icon" href={logo.src} />
+		<EmDashHead page={page} />
+	</head>
+	<body>
+		<EmDashBodyStart page={page} />
+		<header>
+			<a class="brand" href="/">
+				<img src={logo.src} alt="" width={logo.width} height={logo.height} />
+				<span><strong>{siteName}</strong><small>{tagline}</small></span>
+			</a>
+			<nav aria-label="Main">
+				{backTo && <a class="button" href={backTo} data-back>Back</a>}
+				<a class="button" href={APPLY_URL} target="_blank" rel="noopener">Apply Now</a>
+			</nav>
+		</header>
+		<main><slot /></main>
+		<footer>
+			<p>SDSU House Living by Rena's Rentals. Equal Housing Opportunity.</p>
+			<p>Rena's Rentals is not affiliated with or endorsed by SDSU.</p>
+		</footer>
+		<EmDashBodyEnd page={page} />
+	</body>
+</html>
+
+<script>
+	// "Back" returns to the exact spot on the homepage when the visitor came from there.
+	document.querySelector<HTMLAnchorElement>("[data-back]")?.addEventListener("click", (event) => {
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		if (document.referrer && new URL(document.referrer).origin === location.origin) {
+			event.preventDefault();
+			history.back();
+		}
+	});
+</script>
+
+<style>
+	header {
+		position: sticky;
+		z-index: 5;
+		top: 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--gap-medium);
+		padding: var(--gap-tiny) var(--gap-page-side);
+		border-bottom: var(--line) solid var(--color-soft-line);
+		background: var(--color-header);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: var(--gap-medium);
+		min-width: 0;
+		color: inherit;
+		text-decoration: none;
+	}
+	.brand img {
+		width: auto;
+		height: var(--size-logo);
+	}
+	.brand span {
+		display: grid;
+		line-height: var(--line-tight);
+	}
+	.brand strong {
+		font-size: var(--text-large);
+	}
+	.brand small {
+		font-size: var(--text-tiny);
+	}
+	nav {
+		display: flex;
+		flex: none;
+		gap: var(--gap-small);
+	}
+	.button {
+		display: flex;
+		align-items: center;
+		min-height: var(--size-button);
+		padding: 0 var(--gap-large);
+		border-radius: var(--round-medium);
+		background: var(--color-header-button);
+		color: var(--color-on-dark);
+		font-size: var(--text-note);
+		font-weight: var(--weight-bold);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	footer {
+		padding: var(--gap-large) var(--gap-page-side);
+		color: var(--color-text-soft);
+		font-size: var(--text-small);
+		text-align: center;
+	}
+</style>

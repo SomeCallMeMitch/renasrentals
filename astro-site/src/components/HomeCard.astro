@@ -1,0 +1,210 @@
+---
+import type { Home } from "../lib/homes";
+import Facts from "./Facts.astro";
+interface Props {
+	home: Home;
+	first?: boolean;
+}
+const { home, first = false } = Astro.props;
+const total = home.photos.length;
+---
+<article class="card" id={home.anchor} aria-label={`${home.address} property`}>
+	{
+		total > 0 && (
+			<div
+				class="carousel"
+				role="region"
+				aria-roledescription="carousel"
+				aria-label={`${home.address} photos`}
+				data-carousel
+				data-photos={JSON.stringify(home.photos.map((p) => ({ src: p.small, alt: p.alt })))}
+			>
+				<img src={home.photos[0].small} alt={home.photos[0].alt} loading={first ? "eager" : "lazy"} decoding="async" />
+				{total > 1 && (
+					<>
+						<button type="button" class="arrow previous" data-step="-1" aria-label={`Previous photo of ${home.address}`}>‹</button>
+						<button type="button" class="arrow next" data-step="1" aria-label={`Next photo of ${home.address}`}>›</button>
+						<span class="count" aria-live="polite">1 / {total}</span>
+					</>
+				)}
+			</div>
+		)
+	}
+	<div class="body">
+		<div class="heading">
+			<p class:list={["badge", { available: home.available }]}>
+				<span>{home.status}</span>
+				{home.date && <strong>{home.date}</strong>}
+			</p>
+			<div>
+				<h2>{home.address}</h2>
+				<p class="city">{home.city}</p>
+			</div>
+		</div>
+		<p class="wide-only rent">{home.rent && `${home.rent}/mo`}</p>
+		<Facts facts={home.facts} />
+		<div class="line">
+			<h3>{home.cardLine}</h3>
+			<p class="wide-only">{home.shortDescription}</p>
+		</div>
+		<div class="actions">
+			<a class="details" href={home.detailsUrl}>See Details</a>
+			{home.applyUrl && <a class="apply" href={home.applyUrl} target="_blank" rel="noopener">Apply Now</a>}
+		</div>
+	</div>
+</article>
+
+<script>
+	import { setUpCarousels } from "../lib/carousel";
+	setUpCarousels();
+</script>
+
+<style>
+	.card {
+		overflow: hidden;
+		background: var(--color-page);
+	}
+	.carousel {
+		position: relative;
+		aspect-ratio: var(--shape-card-photo);
+		overflow: hidden;
+		background: var(--color-photo-back);
+		touch-action: pan-y;
+	}
+	.carousel img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.arrow {
+		position: absolute;
+		top: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--size-button);
+		height: var(--size-button);
+		padding: 0 0 var(--gap-tiny);
+		transform: translateY(-50%);
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-arrow-back);
+		box-shadow: var(--shadow-arrow);
+		color: var(--color-text);
+		font-size: var(--text-arrow);
+		line-height: 1;
+	}
+	.previous {
+		left: var(--gap-large);
+	}
+	.next {
+		right: var(--gap-large);
+	}
+	.count {
+		position: absolute;
+		bottom: var(--gap-large);
+		left: 50%;
+		padding: var(--gap-tiny) var(--gap-large);
+		transform: translateX(-50%);
+		border-radius: var(--round-pill);
+		background: var(--color-photo-label);
+		color: var(--color-on-dark);
+		font-size: var(--text-note);
+		font-weight: var(--weight-bold);
+		line-height: var(--line-normal);
+		white-space: nowrap;
+	}
+	.body {
+		display: grid;
+		gap: var(--gap-medium);
+		padding: var(--gap-medium) var(--gap-page-side) var(--gap-tiny);
+	}
+	.heading {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: center;
+		gap: var(--gap-large);
+	}
+	.badge {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 var(--gap-tiny);
+		padding: var(--gap-tiny) var(--gap-medium);
+		border-radius: var(--round-large);
+		background: var(--color-status-back);
+		font-weight: var(--weight-bold);
+		line-height: var(--line-normal);
+	}
+	.badge strong {
+		font-size: var(--text-small);
+	}
+	.badge.available {
+		background: var(--color-available-back);
+		color: var(--color-available-text);
+	}
+	h2 {
+		font-size: var(--text-card-title);
+		line-height: var(--line-tight);
+		overflow-wrap: anywhere;
+	}
+	.city {
+		color: var(--color-text-soft);
+		font-size: var(--text-small);
+		line-height: var(--line-normal);
+	}
+	.line {
+		padding: var(--gap-tiny) var(--gap-medium);
+		border: var(--line) solid var(--color-soft-line);
+		border-radius: var(--round-large);
+		background: var(--color-soft-panel);
+	}
+	h3 {
+		font-size: var(--text-large);
+		line-height: var(--line-normal);
+	}
+	.actions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--gap-medium);
+	}
+	.actions a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--size-button);
+		border-radius: var(--round-medium);
+		color: var(--color-on-dark);
+		font-weight: var(--weight-bold);
+		text-decoration: none;
+	}
+	.details {
+		background: var(--color-details-button);
+	}
+	.apply {
+		background: var(--color-apply-button);
+	}
+	.apply:hover {
+		background: var(--color-apply-button-hover);
+	}
+	/* The phone card shows no price today, so these two appear on wide screens only. */
+	.wide-only {
+		display: none;
+	}
+	.rent {
+		font-size: var(--text-lead);
+		font-weight: var(--weight-heavy);
+	}
+	@media (min-width: 768px) {
+		.wide-only {
+			display: block;
+		}
+		.card {
+			border: var(--line) solid var(--color-soft-line);
+			border-radius: var(--round-large);
+		}
+		.body {
+			padding-bottom: var(--gap-large);
+		}
+	}
+</style>

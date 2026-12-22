@@ -1,0 +1,106 @@
+# Stage 1 report: the groundwork
+
+December 22, 2026. Branch `claude/project-thread-jsy6be`, folder `astro-site`.
+
+**In short:** the new site runs on a computer with both homes loaded, and the phone version is rebuilt. All five edits worked, both by hand in the editor and by Claude through the AI connection. Nothing was deployed. `main`, the live site and the WordPress files were not changed. The biggest open question is whether Cloudflare's free plan gives the site enough computing time.
+
+## What works
+
+- **One record per home.** The homepage card and the details page read the same record. A rent change showed on both.
+- **Two homes loaded.** 5005 63rd St has 23 photos and 5011 63rd St has 24. The details pages keep their current web addresses, such as `/5005-63rd-st-details/`.
+- **The phone version.** Swiping, photo arrows, See Details, Apply Now, the full-screen photo viewer, Text Us, Watch Video, Apply and Back were tested. Nothing runs off the side at 320 or 390 dots wide. Share This Home was built but not tested, because it needs a real phone.
+- **One settings file.** Fonts, sizes, colors and spacing are in `astro-site/src/styles/settings.css`. The one exception is the screen width where the desktop layout starts (768), because CSS does not allow a named setting there.
+
+### Editing as Rena
+
+I made each edit by clicking through the editor on a computer, using a full administrator sign-in.
+
+| Edit | Result | How it goes |
+| --- | --- | --- |
+| Change a rent | Works | Open Homes, open the home, type the number, click Publish changes, then confirm. |
+| Change text | Works | Same steps. |
+| Add a photo | Works | Click any photo, then Add Images. Several can be added at once. |
+| Reorder photos | Works on a computer, **not on a phone** | Click any photo, then drag the small pictures. Number 1 is the main photo. |
+| Undo | Works | Open Revisions, pick an earlier time, click Restore, then Publish changes. |
+
+Changes save as a private draft first. Visitors see nothing until Publish changes is confirmed.
+
+**Photo reordering was clumsy at first.** My first version listed photos as tall cards, one under another. Moving the last photo to the top took an 11-second drag and landed one place off. I replaced it with EmDash's own photo grid, where nearby moves take about a second.
+
+Weak spots that remain:
+
+- On a phone, dragging a photo scrolls the page instead. Rena would need a computer, or could ask Claude.
+- The photo grid sits in a text box with buttons she does not need, and has a red button that removes the whole grid. Undo brings it back.
+- A brand-new home starts with an empty photo box, so a grid has to be inserted first. I did not test that step.
+- The editor's side menu has many items she will never use. An "Editor" sign-in may shorten it; I did not test that.
+
+If this is still too much, the simpler option is a custom photo box with only "add", "move left", "move right" and "make main photo" buttons. That would also work on a phone.
+
+### Claude through the AI connection
+
+I made the same five changes through EmDash's AI connection (its "MCP server"), and all five worked. Changes were drafts until published. A key limited to homes and photos was refused when it tried to change the site's structure, and a request with no key was refused. This was tested on the local copy with a test program. Connecting the Claude app itself needs the site to be online first.
+
+## What doesn't work yet, or isn't proven
+
+- **The free plan is a real risk.** Cloudflare's free plan allows 10 milliseconds of computing per page request. My rough measurement on this computer was 10 to 12 for these pages, including the overhead of the test setup. Finished pages are set to be stored and reused, which should spare most visitors, but that cannot be tested before the site is online. The editor and photo uploads are the likeliest to hit the limit. If they do, the paid plan starts at $5 a month.
+- **Photo storage asks for a card.** Cloudflare's storage (R2) is free up to 10 GB, but it asks for a payment card or PayPal at sign-up.
+- **The homepage is not complete.** It has the top pictures and the home cards. Contact, "Why a house", the comparison, video tours, questions and the final call to action are not built. The live top slider has 8 pictures and moves by itself; mine has the 4 pictures found in the repo and moves by swiping.
+- **Only two homes are loaded.** The desktop layout is plain on purpose.
+- **Videos did not play here.** The test network blocks YouTube. The window opens with the right video address.
+- **No side-by-side with the live site.** I rebuilt the phone version from the live pages' code and text, but could not take live screenshots from here to compare.
+
+## Facts that disagree
+
+"Loaded" is what the new record holds now. Nothing here was settled by guessing: where a fact was missing, the field is empty.
+
+| Home | Fact | What the pages say | Loaded |
+| --- | --- | --- | --- |
+| 5005 | Baths | Homepage and details heading say 4. The details fact box says 5. | 4 |
+| 5005 | Extra-person fee | Live details page mentions a fee with no amount. The old repo site says $600. | Empty |
+| 5011 | Extra-person fee | The live site shows none. The old repo site says $600. | Empty |
+| Both | Available date | Live homepage says Aug 5, 2027. Details pages say August 2027. An older repo copy says Aug 15, 2027. | Aug 5, 2027 |
+| 5005 | Rent | Live pages say $7,450. An old test copy says $8,000. | $7,450 |
+| 5011 | Rent | Live pages say $8,400 for the home. Old ad pages say $1,300 per room. | $8,400 |
+| 5005 | Status | Live says Available. The old repo site says Rented. | Available |
+| 5011 | Status | Live says Available. An old ad page says only 3 rooms remain. | Available |
+| 5011 | Type | Homepage says Full-Home Lease. Details page says 2400 SF House. | Full-Home Lease |
+| 5005 | Features | Homepage lists 5. Details page lists 9, including hardwood floors and balconies. | The 9 |
+| 5005 | BBQ | "Large backyard with BBQ" on one page, "Built in BBQ" on the other. | Built in BBQ |
+| Both | Walk to SDSU | "Short walk" in one place, "10-minute walk" in another. | Both, each in its own field |
+| Both | Parking | Home pages list 4 and 5 vehicles. The questions section says driveway parking may be billed monthly. | 4 and 5 vehicles |
+
+Two photos on the live 5011 page have "bathroom" in their file names but appear to be the kitchen photos. I labeled them as kitchen.
+
+## How to run it
+
+You need [Node.js](https://nodejs.org) 22.16 or newer. It is free and needs no account.
+
+1. Get the branch `claude/project-thread-jsy6be` and open a terminal in its `astro-site` folder.
+2. Type `npm install` and wait for it to finish.
+3. Type `npm run dev` and leave it running.
+4. Open a second terminal in the same folder and type `npm run load-homes`. This is needed only the first time.
+5. See the site at http://localhost:4321
+6. Open the editor at http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin. This link signs you in by itself, and works only while testing on your own computer.
+
+Changes you make there stay on your computer. To put both homes back to their starting facts, type `npm run load-homes -- --reset`.
+
+## Questions for you
+
+1. Does 5005 have 4 baths or 5?
+2. What is the extra-person fee for each home, if any?
+3. Is Aug 5, 2027 the right date for both homes?
+4. Should "2400 SF" appear for 5011?
+5. The details page shows photo 2 large and photo 1 small, as the live site does. For 5011 that makes a bathroom the big picture. Should photo 1 be the large one instead?
+6. Do both Apply links open for you? They answered "not found" to my automated check, which may only mean the site blocks robots: [5005](https://renasrentals.tenantcloud.com/listing/596156) and [5011](https://renasrentals.tenantcloud.com/listing/610773).
+7. Will Rena edit mostly on a phone? If so, the custom photo box is worth building.
+8. For a private test online, may I use a Cloudflare account, and is it OK to put a card on file for photo storage? That test would also show whether the free plan is enough.
+
+## Screenshots
+
+- Phone: [homepage](stage-1-screenshots/phone-homepage.jpg), [5005 details](stage-1-screenshots/phone-5005-details.jpg), [5011 details](stage-1-screenshots/phone-5011-details.jpg)
+- Desktop: [homepage](stage-1-screenshots/desktop-homepage.jpg), [5005 details](stage-1-screenshots/desktop-5005-details.jpg), [5011 details](stage-1-screenshots/desktop-5011-details.jpg)
+- Editor: [changing a rent](stage-1-screenshots/editor-rent-change.jpg), [photo grid](stage-1-screenshots/editor-photos.jpg), [moving a photo](stage-1-screenshots/editor-moving-a-photo.jpg), [undo](stage-1-screenshots/editor-undo.jpg)
+
+## Sources
+
+[EmDash on Cloudflare](https://developers.cloudflare.com/workers/framework-guides/web-apps/emdash/), [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/), [Cloudflare prices](https://developers.cloudflare.com/workers/platform/pricing/), [photo storage sign-up](https://developers.cloudflare.com/r2/get-started/), [photo storage prices](https://developers.cloudflare.com/r2/pricing/)

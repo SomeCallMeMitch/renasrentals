@@ -1,0 +1,108 @@
+/*
+  THE SETTINGS FILE
+  =================
+  Every font, size, color and gap on the site is listed here, once.
+  To restyle the site, change the values on the right. Nothing else in the
+  project holds a color or a size. (Think of these as variables in BASIC:
+  a name on the left, a value on the right.)
+
+  px = screen dots.   #0c58a9 = a color code.
+*/
+:root {
+	/* ---------- FONTS ---------- */
+	--font-body: Arial, sans-serif;
+	--font-heading: Arial, sans-serif;
+
+	--weight-normal: 400;
+	--weight-medium: 500;
+	--weight-bold: 700;
+	--weight-heavy: 800;
+
+	/* ---------- TEXT SIZES ---------- */
+	--text-tiny: 11px;
+	--text-small: 12px;
+	--text-note: 13px;
+	--text-body: 14px;
+	--text-large: 16px;
+	--text-lead: 18px;
+	--text-card-title: 20px;
+	--text-section-title: 21px;
+	--text-page-title: clamp(26px, 7.4vw, 34px); /* smallest, preferred, largest */
+	--text-rent: clamp(27px, 8vw, 38px);
+	--text-arrow: 34px;
+	--text-share: clamp(12px, 3.5vw, 15px);
+
+	--line-tight: 1.1;
+	--line-normal: 1.25;
+	--line-loose: 1.4;
+
+	/* ---------- COLORS ---------- */
+	--color-page: #ffffff;
+	--color-text: #14253d;
+	--color-text-soft: #41546a;
+	--color-on-dark: #f9fbff;
+
+	--color-brand: #0c58a9; /* main buttons on the details page */
+	--color-brand-edge: #0956a7;
+	--color-details-button: #165d96; /* "See Details" on the card */
+	--color-apply-button: #0750a7; /* "Apply Now" on the card */
+	--color-apply-button-hover: #053d82;
+	--color-header-button: #0049a0;
+	--color-heading-blue: #14509b;
+	--color-icon: #145484;
+	--color-link: #0956a5;
+
+	--color-available-back: #d9f1df;
+	--color-available-text: #176037;
+	--color-status-back: #e9f4ff; /* badge when a home is not available */
+	--color-badge: #023226; /* dark green: details badge and check marks */
+
+	--color-panel: #edf6ff; /* rent panel */
+	--color-panel-line: #8faed0;
+	--color-soft-panel: #f8fbff;
+	--color-soft-line: #dce6ef;
+	--color-photo-back: #e9f0f7;
+	--color-photo-label: rgba(15, 31, 49, 0.85);
+	--color-arrow-back: rgba(255, 255, 255, 0.95);
+	--color-overlay: rgba(3, 19, 40, 0.92);
+	--color-focus: #eda01b;
+	--color-header: #fcfdff;
+
+	/* ---------- GAPS ---------- */
+	--gap-hair: 2px;
+	--gap-tiny: 4px;
+	--gap-small: 6px;
+	--gap-medium: 8px;
+	--gap-large: 12px;
+	--gap-section: 20px;
+	--gap-page-side: 13px; /* space at the left and right edge */
+	--gap-between-homes: 6px;
+
+	/* ---------- SHAPES ---------- */
+	--round-small: 9px;
+	--round-medium: 11px;
+	--round-large: 13px;
+	--round-pill: 999px;
+	--line: 1px;
+	--focus-line: 3px;
+	--shadow-arrow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+	/* ---------- SIZES OF THINGS ---------- */
+	--size-button: 44px; /* smallest comfortable size for a thumb */
+	--size-icon: 22px;
+	--size-check: 18px;
+	--size-logo: 44px;
+	--size-badge: 36px;
+	--size-walker: 24px;
+	--shape-card-photo: 1.52; /* width divided by height */
+	--shape-hero: 2.34;
+	--shape-video: 1.7778;
+	--height-photo-group: clamp(190px, 53vw, 252px);
+
+	/* ---------- DESKTOP (plain for now; new design goes here) ---------- */
+	--desktop-page-width: 1100px;
+	--desktop-details-width: 760px;
+	--desktop-card-width: 340px;
+	--desktop-gap: 24px;
+	--desktop-photo-group: 420px;
+}

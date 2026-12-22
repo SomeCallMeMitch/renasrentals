@@ -1,0 +1,44 @@
+/* Page basics. All values come from settings.css. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	background: var(--color-page);
+	color: var(--color-text);
+	font: var(--weight-normal) var(--text-body) / var(--line-loose) var(--font-body);
+	overflow-x: hidden;
+}
+h1,
+h2,
+h3,
+p,
+ul {
+	margin: 0;
+	padding: 0;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--font-heading);
+}
+img {
+	display: block;
+	max-width: 100%;
+}
+button {
+	font-family: inherit;
+	cursor: pointer;
+}
+:focus-visible {
+	outline: var(--focus-line) solid var(--color-focus);
+	outline-offset: var(--gap-hair);
+}
+[hidden] {
+	display: none !important;
+}
