@@ -34,7 +34,8 @@ export default {
 			return Response.redirect(url.href, 301);
 		}
 		if (url.pathname === UNLOCK && request.method === "POST") return unlock(request, env, url);
-		if (aiDoor(url, env) || (await unlocked(request, env))) return visitSite(request, env);
+		if (url.pathname === UNLOCK && url.searchParams.has("test")) return testDoor(url, env);
+		if (aiDoor(url, env) || (await unlocked(readCookie(request), env))) return visitSite(request, env);
 		return lockPage(url, env, 401);
 	},
 };
@@ -75,8 +76,8 @@ function readCookie(request) {
 }
 
 // A pass looks like "visitor.<when it ends>.<signature>".
-async function unlocked(request, env) {
-	const [kind, ends, signature] = readCookie(request).split(".");
+async function unlocked(pass, env) {
+	const [kind, ends, signature] = pass.split(".");
 	if (!signature || !(Number(ends) > Date.now())) return false;
 	if (kind === "visitor" && ready(env)) {
 		return same(toBytes(signature), await sign(env.PREVIEW_PASSWORD, `visitor.${ends}`));
@@ -86,6 +87,18 @@ async function unlocked(request, env) {
 		return crypto.subtle.verify("Ed25519", key, toBytes(signature), text.encode(`test.${ends}`));
 	}
 	return false;
+}
+
+const passCookie = (pass, seconds) => `${COOKIE}=${pass}; Path=/; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Lax`;
+
+// A signed test pass, which ends by itself, opens the site in a test browser.
+async function testDoor(url, env) {
+	const pass = url.searchParams.get("test") ?? "";
+	if (!pass.startsWith("test.") || !(await unlocked(pass, env))) return lockPage(url, env, 401);
+	return new Response(null, {
+		status: 303,
+		headers: { Location: backTo(url), "Set-Cookie": passCookie(pass, 60 * 60), "Cache-Control": "no-store" },
+	});
 }
 
 async function unlock(request, env, url) {
@@ -105,7 +118,7 @@ async function unlock(request, env, url) {
 		status: 303,
 		headers: {
 			Location: backTo(url),
-			"Set-Cookie": `${COOKIE}=${pass}; Path=/; Max-Age=${DAYS * 24 * 60 * 60}; HttpOnly; Secure; SameSite=Lax`,
+			"Set-Cookie": passCookie(pass, DAYS * 24 * 60 * 60),
 			"Cache-Control": "no-store",
 		},
 	});
