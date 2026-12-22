@@ -8,6 +8,16 @@
 
   px = screen dots.   #0c58a9 = a color code.
 */
+
+/* The design's font. One file holds every thickness from 300 to 900. */
+@font-face {
+	font-family: Figtree;
+	src: url("../assets/fonts/figtree.woff2") format("woff2");
+	font-weight: 300 900;
+	font-display: swap;
+}
+
+/* PHONES, and anything that is the same on every screen */
 :root {
 	/* ---------- FONTS ---------- */
 	--font-body: Arial, sans-serif;
@@ -17,6 +27,9 @@
 	--weight-medium: 500;
 	--weight-bold: 700;
 	--weight-heavy: 800;
+	--weight-strong: 700;
+	--weight-title: 800;
+	--letter-title: normal;
 
 	/* ---------- TEXT SIZES ---------- */
 	--text-tiny: 11px;
@@ -31,8 +44,13 @@
 	--text-rent: clamp(27px, 8vw, 38px);
 	--text-arrow: 34px;
 	--text-share: clamp(12px, 3.5vw, 15px);
+	/* Homepage sections below the homes */
+	--text-section: 24px;
+	--text-question: 17px;
+	--text-copy: 16px;
 
 	--line-tight: 1.1;
+	--line-heading: 1.2;
 	--line-normal: 1.25;
 	--line-loose: 1.4;
 
@@ -67,6 +85,13 @@
 	--color-overlay: rgba(3, 19, 40, 0.92);
 	--color-focus: #eda01b;
 	--color-header: #fcfdff;
+	--color-navy: #0b2748; /* headings and the dark bands */
+	--color-blue: #0050a8; /* solid and outlined buttons */
+	--color-blue-hover: #003f86;
+	--color-pale: #eef5fd; /* light band */
+	--color-on-navy-soft: #c9d8ea;
+	--color-check: #0d5b36;
+	--color-play-back: #ffffff;
 
 	/* ---------- GAPS ---------- */
 	--gap-hair: 2px;
@@ -77,15 +102,21 @@
 	--gap-section: 20px;
 	--gap-page-side: 13px; /* space at the left and right edge */
 	--gap-between-homes: 6px;
+	--gap-gutter: var(--gap-page-side); /* left and right edge of full-width bands */
+	--gap-band: 20px; /* above and below a homepage section */
+	--gap-item: 12px; /* between items in a section */
 
 	/* ---------- SHAPES ---------- */
 	--round-small: 9px;
 	--round-medium: 11px;
 	--round-large: 13px;
 	--round-pill: 999px;
+	--round-button: 11px;
+	--round-video: 12px;
 	--line: 1px;
 	--focus-line: 3px;
 	--shadow-arrow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	--shadow-play: 0 2px 10px rgba(0, 0, 0, 0.27);
 
 	/* ---------- SIZES OF THINGS ---------- */
 	--size-button: 44px; /* smallest comfortable size for a thumb */
@@ -97,12 +128,87 @@
 	--shape-card-photo: 1.52; /* width divided by height */
 	--shape-hero: 2.34;
 	--shape-video: 1.7778;
+	--size-play: 64px;
 	--height-photo-group: clamp(190px, 53vw, 252px);
 
-	/* ---------- DESKTOP (plain for now; new design goes here) ---------- */
-	--desktop-page-width: 1100px;
-	--desktop-details-width: 760px;
-	--desktop-card-width: 340px;
-	--desktop-gap: 24px;
-	--desktop-photo-group: 420px;
+	--width-form: 760px; /* the add-photos page */
+	--width-video: 1100px; /* the video window */
+}
+
+/* DESKTOP: screens 768px and wider. A name used above gets its desktop value here. */
+@media (min-width: 768px) {
+	:root {
+		--font-body: Figtree, Arial, sans-serif;
+		--font-heading: Figtree, Arial, sans-serif;
+		--weight-strong: 650; /* buttons and badges */
+		--weight-title: 750; /* large headings */
+		--letter-title: -0.015em;
+
+		/* Text sizes */
+		--text-body: 17px;
+		--text-copy: 17px;
+		--text-fine: 15px;
+		--text-type: 18px; /* "5BR / 4BA full-home lease" */
+		--text-question: 18px;
+		--text-item-title: 20px;
+		--text-hero-copy: 20px;
+		--text-brand: 22px;
+		--text-other-rent: 22px;
+		--text-card-title: 26px;
+		--text-card-rent: 28px;
+		--text-section: 34px;
+		--text-panel-rent: 38px;
+		--text-address: 42px;
+		--text-hero: clamp(36px, 3.6vw, 50px); /* 50 on a 1440 screen */
+		--line-heading: 1.15;
+		--line-loose: 1.5;
+
+		/* Colors */
+		--color-text: #14263c;
+		--color-text-soft: #4a5b70;
+		--color-soft-line: #d8e2ed;
+		--color-available-back: #dcf2e4;
+		--color-available-text: #0d5b36;
+		--color-icon: #0050a8;
+		--color-header: #ffffff;
+		--color-photo-label: rgba(11, 39, 72, 0.85);
+		--color-arrow-back: #ffffff;
+		--shadow-arrow: 0 1px 6px rgba(0, 0, 0, 0.2);
+		--shadow-play: 0 2px 10px rgba(0, 0, 0, 0.27);
+		--shadow-panel: 0 4px 18px rgba(11, 39, 72, 0.06);
+
+		/* Gaps. Content is 1240 wide, with 32 at the sides on smaller screens. */
+		--gap-gutter: max(32px, calc(50% - 620px));
+		--gap-band: 56px; /* between sections */
+		--gap-band-inside: 44px; /* inside a colored band */
+		--gap-card: 20px; /* inside a card */
+		--gap-panel: 22px; /* inside the rent panel and buttons */
+		--gap-type: 18px; /* under the line below the address */
+		--gap-check: 10px; /* between features */
+		--gap-row: 14px; /* between rows in a card */
+		--gap-item: 24px; /* between cards */
+		--gap-column: clamp(24px, 3.9vw, 56px); /* between two page columns */
+		--gap-nav: clamp(8px, 1.7vw - 8px, 24px); /* between the words in the header */
+		--gap-button: 12px;
+		--gap-near: 8px; /* icon and its words */
+
+		/* Shapes and sizes */
+		--round-button: 10px;
+		--round-badge: 8px;
+		--round-card: 14px;
+		--round-video: 14px;
+		--line-button: 1.5px;
+		--line-check: 2px;
+		--size-desktop-button: 48px;
+		--size-desktop-header: 81px;
+		--size-desktop-logo: 52px;
+		--size-desktop-badge: 32px;
+		--height-hero-photo: 400px;
+		--height-card-photo: clamp(300px, 26.4vw, 380px);
+		--height-photo-group: clamp(360px, 32.8vw, 472px);
+		--width-panel: clamp(320px, 26.4vw, 380px);
+		--width-video-words: clamp(200px, 20.8vw, 300px);
+		--width-other-photo: clamp(160px, 20vw, 240px);
+		--height-other-photo: 150px;
+	}
 }

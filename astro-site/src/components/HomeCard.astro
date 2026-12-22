@@ -1,11 +1,15 @@
 ---
 import type { Home } from "../lib/homes";
 import Facts from "./Facts.astro";
+import Features from "./Features.astro";
+import Icon from "./Icon.astro";
 interface Props {
 	home: Home;
 	first?: boolean;
 }
 const { home, first = false } = Astro.props;
+// The desktop card shows the first four features, in the order typed in EmDash.
+const features = home.features.slice(0, 4);
 const total = home.photos.length;
 ---
 <article class="card" id={home.anchor} aria-label={`${home.address} property`}>
@@ -22,8 +26,8 @@ const total = home.photos.length;
 				<img src={home.photos[0].small} alt={home.photos[0].alt} loading={first ? "eager" : "lazy"} decoding="async" />
 				{total > 1 && (
 					<>
-						<button type="button" class="arrow previous" data-step="-1" aria-label={`Previous photo of ${home.address}`}>‹</button>
-						<button type="button" class="arrow next" data-step="1" aria-label={`Next photo of ${home.address}`}>›</button>
+						<button type="button" class="arrow previous" data-step="-1" aria-label={`Previous photo of ${home.address}`}><span class="phone-only">‹</span><span class="wide-only"><Icon name="left" /></span></button>
+						<button type="button" class="arrow next" data-step="1" aria-label={`Next photo of ${home.address}`}><span class="phone-only">›</span><span class="wide-only"><Icon name="right" /></span></button>
 						<span class="count" aria-live="polite">1 / {total}</span>
 					</>
 				)}
@@ -41,13 +45,19 @@ const total = home.photos.length;
 				<p class="city">{home.city}</p>
 			</div>
 		</div>
-		<p class="wide-only rent">{home.rent && `${home.rent}/mo`}</p>
+		{home.rent && <p class="wide-only rent"><strong>{home.rent}</strong> / month</p>}
+		{home.wideTitle && <p class="wide-only type">{home.wideTitle}</p>}
 		<Facts facts={home.facts} />
-		<div class="line">
+		<div class="line phone-only">
 			<h3>{home.cardLine}</h3>
-			<p class="wide-only">{home.shortDescription}</p>
 		</div>
-		<div class="actions">
+		{features.length > 0 && <div class="wide-only checks"><Features features={features} /></div>}
+		<div class="actions wide-only">
+			<a class="btn solid" href={home.detailsUrl} aria-label={`See details of ${home.address}`}>See details</a>
+			{home.videoUrl && <a class="btn" href={home.videoUrl} data-video={`${home.address} video tour`}><Icon name="play" />Watch video</a>}
+			{home.applyUrl && <a class="btn" href={home.applyUrl} target="_blank" rel="noopener">Apply now</a>}
+		</div>
+		<div class="actions phone-only">
 			<a class="details" href={home.detailsUrl}>See Details</a>
 			{home.applyUrl && <a class="apply" href={home.applyUrl} target="_blank" rel="noopener">Apply Now</a>}
 		</div>
@@ -119,40 +129,6 @@ const total = home.photos.length;
 		gap: var(--gap-medium);
 		padding: var(--gap-medium) var(--gap-page-side) var(--gap-tiny);
 	}
-	.heading {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		align-items: center;
-		gap: var(--gap-large);
-	}
-	.badge {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 var(--gap-tiny);
-		padding: var(--gap-tiny) var(--gap-medium);
-		border-radius: var(--round-large);
-		background: var(--color-status-back);
-		font-weight: var(--weight-bold);
-		line-height: var(--line-normal);
-	}
-	.badge strong {
-		font-size: var(--text-small);
-	}
-	.badge.available {
-		background: var(--color-available-back);
-		color: var(--color-available-text);
-	}
-	h2 {
-		font-size: var(--text-card-title);
-		line-height: var(--line-tight);
-		overflow-wrap: anywhere;
-	}
-	.city {
-		color: var(--color-text-soft);
-		font-size: var(--text-small);
-		line-height: var(--line-normal);
-	}
 	.line {
 		padding: var(--gap-tiny) var(--gap-medium);
 		border: var(--line) solid var(--color-soft-line);
@@ -163,48 +139,159 @@ const total = home.photos.length;
 		font-size: var(--text-large);
 		line-height: var(--line-normal);
 	}
-	.actions {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--gap-medium);
-	}
-	.actions a {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-height: var(--size-button);
-		border-radius: var(--round-medium);
-		color: var(--color-on-dark);
-		font-weight: var(--weight-bold);
-		text-decoration: none;
-	}
-	.details {
-		background: var(--color-details-button);
-	}
-	.apply {
-		background: var(--color-apply-button);
-	}
-	.apply:hover {
-		background: var(--color-apply-button-hover);
-	}
-	/* The phone card shows no price today, so these two appear on wide screens only. */
-	.wide-only {
-		display: none;
-	}
-	.rent {
-		font-size: var(--text-lead);
-		font-weight: var(--weight-heavy);
-	}
-	@media (min-width: 768px) {
-		.wide-only {
-			display: block;
+	@media (max-width: 767.98px) {
+		.heading {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: center;
+			gap: var(--gap-large);
 		}
-		.card {
-			border: var(--line) solid var(--color-soft-line);
+		.badge {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 0 var(--gap-tiny);
+			padding: var(--gap-tiny) var(--gap-medium);
 			border-radius: var(--round-large);
+			background: var(--color-status-back);
+			font-weight: var(--weight-bold);
+			line-height: var(--line-normal);
+		}
+		.badge strong {
+			font-size: var(--text-small);
+		}
+		.badge.available {
+			background: var(--color-available-back);
+			color: var(--color-available-text);
+		}
+		h2 {
+			font-size: var(--text-card-title);
+			line-height: var(--line-tight);
+			overflow-wrap: anywhere;
+		}
+		.city {
+			color: var(--color-text-soft);
+			font-size: var(--text-small);
+			line-height: var(--line-normal);
+		}
+		.actions {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--gap-medium);
+		}
+		.actions a {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: var(--size-button);
+			border-radius: var(--round-medium);
+			color: var(--color-on-dark);
+			font-weight: var(--weight-bold);
+			text-decoration: none;
+		}
+		.details {
+			background: var(--color-details-button);
+		}
+		.apply {
+			background: var(--color-apply-button);
+		}
+		.apply:hover {
+			background: var(--color-apply-button-hover);
+		}
+	}
+
+	@media (min-width: 768px) {
+		.card {
+			display: flex;
+			flex-direction: column;
+			border: var(--line) solid var(--color-soft-line);
+			border-radius: var(--round-card);
+		}
+		.carousel {
+			flex: none;
+			height: var(--height-card-photo);
+			aspect-ratio: auto;
+		}
+		.carousel img {
+			object-position: 50% 70%;
+		}
+		.arrow {
+			padding: 0;
+			color: var(--color-navy);
+		}
+		.previous {
+			left: var(--gap-row);
+		}
+		.next {
+			right: var(--gap-row);
+		}
+		.count {
+			bottom: var(--gap-row);
+			border-radius: var(--round-badge);
+			font-size: var(--text-fine);
+			font-weight: var(--weight-strong);
 		}
 		.body {
-			padding-bottom: var(--gap-large);
+			flex: 1;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-rows: auto auto auto 1fr;
+			align-items: center;
+			gap: var(--gap-row) var(--gap-button);
+			padding: var(--gap-card);
+		}
+		/* The address and badge sit directly in the card's rows here. */
+		.heading,
+		.heading > div {
+			display: contents;
+		}
+		.city {
+			display: none;
+		}
+		h2 {
+			grid-area: 1 / 1;
+			font-size: var(--text-card-title);
+		}
+		.rent {
+			grid-area: 1 / 2;
+			justify-self: end;
+			color: var(--color-text-soft);
+			white-space: nowrap;
+		}
+		.rent strong {
+			color: var(--color-navy);
+			font-size: var(--text-card-rent);
+			font-weight: var(--weight-title);
+		}
+		.type {
+			grid-area: 2 / 1;
+			color: var(--color-blue);
+			font-size: var(--text-type);
+			font-weight: var(--weight-strong);
+			line-height: var(--line-normal);
+		}
+		.badge {
+			grid-area: 2 / 2;
+			justify-self: end;
+			gap: var(--gap-tiny);
+		}
+		.badge strong {
+			font-weight: inherit;
+		}
+		.body > :global(.facts),
+		.checks,
+		.actions {
+			grid-column: 1 / -1;
+		}
+		.checks {
+			align-self: start;
+		}
+		.actions {
+			display: flex;
+			gap: var(--gap-button);
+		}
+		.actions .btn {
+			flex: 1 1 0;
+			padding: 0 var(--gap-near);
 		}
 	}
 </style>

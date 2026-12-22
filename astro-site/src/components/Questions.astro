@@ -1,0 +1,44 @@
+---
+interface Props {
+	items: { title: string; text: string }[];
+	/** One column instead of two on desktop. */
+	single?: boolean;
+}
+const { items, single } = Astro.props;
+---
+<div class:list={["questions", { single }]}>
+	{items.map((item) => <div><h3>{item.title}</h3><p>{item.text}</p></div>)}
+</div>
+
+<style>
+	.questions > div {
+		padding: var(--gap-large) 0;
+	}
+	.questions > div + div {
+		border-top: var(--line) solid var(--color-soft-line);
+	}
+	h3 {
+		color: var(--color-navy);
+		font-size: var(--text-question);
+		line-height: var(--line-heading);
+	}
+	p {
+		margin-top: var(--gap-tiny);
+		color: var(--color-text-soft);
+		font-size: var(--text-copy);
+	}
+	@media (min-width: 768px) {
+		.questions {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: calc(var(--gap-item) * 2);
+		}
+		.single {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.questions > div {
+			padding: calc(var(--gap-medium) * 2) 0;
+			border-top: var(--line) solid var(--color-soft-line);
+		}
+	}
+</style>

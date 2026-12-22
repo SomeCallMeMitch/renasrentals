@@ -1,5 +1,6 @@
-// Details page: photo viewer, video window and the Share button.
+// Details page: photo viewer and the Share buttons.
 import { onSwipe } from "./carousel";
+import { setUpClose } from "./overlay";
 
 const viewer = document.querySelector<HTMLDialogElement>("#viewer");
 const group = document.querySelector<HTMLElement>("[data-gallery]");
@@ -23,6 +24,7 @@ if (viewer && group) {
 	for (const button of viewer.querySelectorAll<HTMLElement>("[data-step]")) {
 		button.addEventListener("click", () => show(index + Number(button.dataset.step)));
 	}
+	setUpClose(viewer);
 	onSwipe(viewer, (step) => show(index + step));
 	viewer.addEventListener("keydown", (event) => {
 		if (event.key === "ArrowRight") show(index + 1);
@@ -30,50 +32,18 @@ if (viewer && group) {
 	});
 }
 
-function youtubeId(link: string) {
-	const url = new URL(link);
-	const id =
-		url.hostname === "youtu.be"
-			? url.pathname.slice(1)
-			: /(^|\.)youtube\.com$/.test(url.hostname)
-				? (url.searchParams.get("v") ?? url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1])
-				: null;
-	return id && /^[\w-]{11}$/.test(id) ? id : null;
-}
-
-const video = document.querySelector<HTMLDialogElement>("#video");
-const videoLink = document.querySelector<HTMLAnchorElement>("[data-video]");
-if (video && videoLink) {
-	const frame = video.querySelector(".video-frame")!;
-	videoLink.addEventListener("click", (event) => {
-		const id = youtubeId(videoLink.href);
-		if (!id) return; // not a YouTube link: just follow it
-		event.preventDefault();
-		const player = document.createElement("iframe");
-		player.title = videoLink.dataset.video ?? "Video tour";
-		player.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
-		player.referrerPolicy = "strict-origin-when-cross-origin";
-		player.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
-		frame.replaceChildren(player);
-		video.showModal();
-	});
-	video.addEventListener("close", () => frame.replaceChildren());
-}
-
-for (const dialog of document.querySelectorAll("dialog")) {
-	dialog.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
-}
-
-const share = document.querySelector<HTMLElement>("[data-share]");
-share?.addEventListener("click", async () => {
-	const text = `Hey! I thought you would like to see this great rental!\n\n${share.dataset.share}`;
-	const url = location.origin + location.pathname;
-	if (navigator.share) {
-		await navigator.share({ title: share.dataset.share, text, url }).catch(() => {});
-		return;
-	}
-	await navigator.clipboard.writeText(`${text}\n${url}`);
+for (const share of document.querySelectorAll<HTMLElement>("[data-share]")) {
 	const label = share.querySelector("[data-share-label]")!;
-	label.textContent = "Copied!";
-	setTimeout(() => (label.textContent = "Share This Home"), 2500);
-});
+	const words = label.textContent;
+	share.addEventListener("click", async () => {
+		const text = `Hey! I thought you would like to see this great rental!\n\n${share.dataset.share}`;
+		const url = location.origin + location.pathname;
+		if (navigator.share) {
+			await navigator.share({ title: share.dataset.share, text, url }).catch(() => {});
+			return;
+		}
+		await navigator.clipboard.writeText(`${text}\n${url}`);
+		label.textContent = "Copied!";
+		setTimeout(() => (label.textContent = words), 2500);
+	});
+}

@@ -42,3 +42,103 @@ button {
 [hidden] {
 	display: none !important;
 }
+
+/* One set of page code serves both screens; these two pick which parts show. */
+@media (max-width: 767.98px) {
+	.wide-only {
+		display: none !important;
+	}
+}
+@media (min-width: 768px) {
+	html {
+		/* Links to a section stop below the header that stays at the top. */
+		scroll-padding-top: var(--size-desktop-header);
+	}
+	.phone-only {
+		display: none !important;
+	}
+	h1,
+	h2,
+	h3 {
+		color: var(--color-navy);
+		letter-spacing: var(--letter-title);
+		line-height: var(--line-heading);
+		text-wrap: balance;
+	}
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--size-desktop-badge);
+		padding: 0 var(--gap-button);
+		border-radius: var(--round-badge);
+		background: var(--color-status-back);
+		color: var(--color-navy);
+		font-size: var(--text-fine);
+		font-weight: var(--weight-strong);
+		white-space: nowrap;
+	}
+	.badge.available {
+		background: var(--color-available-back);
+		color: var(--color-available-text);
+	}
+}
+
+/* Desktop buttons: outlined, or solid for the main one in a group. */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--gap-near);
+	min-height: var(--size-desktop-button);
+	padding: 0 var(--gap-panel);
+	border: var(--line-button) solid var(--color-blue);
+	border-radius: var(--round-button);
+	background: var(--color-page);
+	color: var(--color-blue);
+	font-size: var(--text-body);
+	font-weight: var(--weight-strong);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.btn:hover {
+	background: var(--color-pale);
+}
+.btn.solid {
+	background: var(--color-blue);
+	color: var(--color-on-dark);
+}
+.btn.solid:hover {
+	background: var(--color-blue-hover);
+}
+
+/* Full-screen windows: the photo viewer and the video */
+.overlay {
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	padding: 0;
+	border: 0;
+	background: var(--color-overlay);
+	color: var(--color-on-dark);
+}
+.overlay[open] {
+	display: grid;
+	place-items: center;
+}
+.overlay button {
+	width: var(--size-button);
+	height: var(--size-button);
+	border: 0;
+	border-radius: 50%;
+	background: var(--color-arrow-back);
+	color: var(--color-text);
+	font-size: var(--text-arrow);
+	line-height: 1;
+}
+.overlay [data-close] {
+	position: absolute;
+	z-index: 1;
+	top: var(--gap-medium);
+	right: var(--gap-medium);
+}

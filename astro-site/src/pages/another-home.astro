@@ -1,0 +1,36 @@
+---
+// The "Another home" box at the bottom of a details page on desktop.
+// It is a separate small piece because looking up a second home inside the
+// details page added about half again to that page's work. One saved copy
+// serves every home: it holds the first two available homes, and the details
+// page shows the one that is not its own (see lib/other-home.ts).
+import { getEmDashCollection } from "emdash";
+import { toHome } from "../lib/homes";
+
+export const partial = true;
+
+const { entries, error, cacheHint } = await getEmDashCollection("homes", {
+	where: { availability: "Available" },
+	orderBy: { position: "asc" },
+	limit: 2,
+});
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+const homes = entries.map((entry) => toHome(entry.data, entry.id, Astro.url.origin, { photoLimit: 1 }));
+---
+{homes.map((home) => (
+	<div data-home={home.slug}>
+		<h2>{/\b63rd St/.test(home.address) ? "Another home on 63rd Street" : "Another home near SDSU"}</h2>
+		<div class="other-card">
+			{home.photos[0] && <img src={home.photos[0].small} alt={home.photos[0].alt} />}
+			<div>
+				<h3>{home.address}</h3>
+				<p>{home.wideTitle}</p>
+				{home.rent && <p class="other-rent"><strong>{home.rent}</strong> / month</p>}
+			</div>
+			<p class="badge available">{home.status} {home.date}</p>
+			<a class="btn" href={home.detailsUrl} aria-label={`See details of ${home.address}`}>See details</a>
+		</div>
+	</div>
+))}

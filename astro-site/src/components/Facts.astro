@@ -47,4 +47,24 @@ interface Props {
 		font-size: var(--text-small);
 		font-weight: var(--weight-medium);
 	}
+	@media (min-width: 768px) {
+		.facts {
+			padding: 0;
+			border-radius: var(--round-button);
+		}
+		li {
+			gap: var(--gap-near);
+			min-height: var(--size-desktop-button);
+		}
+		strong {
+			color: var(--color-navy);
+			font-size: inherit;
+			margin-right: calc(var(--gap-tiny) - var(--gap-near)); /* one space before the word */
+		}
+		span {
+			font-size: inherit;
+			font-weight: var(--weight-normal);
+			text-transform: lowercase;
+		}
+	}
 </style>

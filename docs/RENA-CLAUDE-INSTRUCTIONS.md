@@ -26,18 +26,18 @@ Homes are in the collection `homes`. Each home is one record. The homepage card 
 | `available_date` | Text, such as `Aug 5, 2027` |
 | `parking` | Text, such as `4 vehicles` |
 | `short_description` | Text |
-| `features` | Text, one feature per line |
+| `features` | Text, one feature per line. On a computer, the homepage card shows the first four. |
 | `video_url`, `apply_url` | Web addresses |
 | `position` | Order on the homepage |
 | `photos` | The photos, in order |
 
 ## How photos are stored
 
-`photos` holds one gallery block. Its `images` list is the display order, starting at number 1. On the homepage, visitors see photo 1 first. On the home's own page, photo 2 is the large picture and photo 1 is a small one beside it, so if Rena asks for a new "main photo", ask which page she means. Each image looks like this:
+`photos` holds one gallery block. Its `images` list is the display order, starting at number 1. On the homepage, visitors see photo 1 first. On the home's own page, a phone shows photo 2 large with photo 1 small beside it, and a computer shows photo 1 large with photos 2 to 5 beside it, so if Rena asks for a new "main photo", ask which page she means. Each image looks like this:
 
 `{"_type":"image","_key":"<media id>","asset":{"_type":"reference","_ref":"<media id>","url":"/_emdash/api/media/file/<storageKey>"},"alt":"Kitchen with chairs","width":1800,"height":1350}`
 
-`alt` is the photo's label. Use labels and numbers when you talk to Rena: "Kitchen with chairs, now photo 3". If two photos could fit her words, ask which one.
+`alt` is the photo's label. The homepage video picture is the first photo whose label starts with "Living room" or "Large room", or photo 1 if there is none, so keep those first words unless Rena wants a different video picture. Use labels and numbers when you talk to Rena: "Kitchen with chairs, now photo 3". If two photos could fit her words, ask which one.
 
 ## Making a change
 

@@ -1,0 +1,58 @@
+---
+interface Props {
+	features: string[];
+}
+---
+<ul>
+	{Astro.props.features.map((feature) => <li>{feature}</li>)}
+</ul>
+
+<style>
+	ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--gap-medium);
+		list-style: none;
+	}
+	li {
+		display: flex;
+		gap: var(--gap-small);
+		font-size: var(--text-note);
+		line-height: var(--line-normal);
+	}
+	li::before {
+		content: "✓";
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--size-check);
+		height: var(--size-check);
+		border-radius: 50%;
+		background: var(--color-badge);
+		color: var(--color-on-dark);
+		font-weight: var(--weight-heavy);
+	}
+	@media (min-width: 768px) {
+		ul {
+			gap: var(--gap-check) var(--gap-item);
+		}
+		li {
+			gap: var(--gap-button);
+			font-size: var(--text-body);
+			line-height: var(--line-loose);
+		}
+		/* A plain check mark: two sides of a small box, turned. */
+		li::before {
+			content: "";
+			width: 0.45em;
+			height: 0.9em;
+			margin: 0.15em 0.35em 0 0.4em;
+			transform: rotate(42deg);
+			border: solid var(--color-check);
+			border-width: 0 var(--line-check) var(--line-check) 0;
+			border-radius: 0;
+			background: none;
+		}
+	}
+</style>

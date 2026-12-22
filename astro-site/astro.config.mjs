@@ -16,6 +16,7 @@ export default defineConfig({
 	routeRules: {
 		"/": homePages,
 		"/[slug]-details": homePages,
+		"/another-home": homePages,
 	},
 	integrations: [
 		react(), // the EmDash editor needs this

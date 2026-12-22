@@ -1,10 +1,14 @@
 ---
 import { decodeSlug, getEmDashEntry } from "emdash";
 import Facts from "../components/Facts.astro";
+import Features from "../components/Features.astro";
 import Icon from "../components/Icon.astro";
+import Questions from "../components/Questions.astro";
+import VideoWindow from "../components/VideoWindow.astro";
 import Base from "../layouts/Base.astro";
 import { toHome } from "../lib/homes";
-import { textUrl } from "../lib/site";
+import { callUrl, textUrl } from "../lib/site";
+import { QUESTIONS } from "../lib/words";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
@@ -13,8 +17,11 @@ if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 if (!entry) return Astro.rewrite("/404");
 
-const home = toHome(entry.data, entry.id, Astro.url.origin, true);
+const home = toHome(entry.data, entry.id, Astro.url.origin, { fullPhotos: true });
 const { photos } = home;
+
+const goodToKnow = QUESTIONS.flatMap(({ topic, answer }) => (topic ? [{ title: topic, text: answer }] : []));
+const textAboutHome = textUrl(`Hi Rena, I'm interested in ${home.address}.`);
 const description = [home.title, home.shortDescription, home.rent && `${home.rent} per month`]
 	.filter(Boolean)
 	.join(". ");
@@ -27,62 +34,93 @@ const description = [home.title, home.shortDescription, home.rent && `${home.ren
 	content={{ collection: "homes", id: entry.data.id, slug: entry.id }}
 >
 	<article>
+		<a class="back wide-only" href="/#homes" data-back><Icon name="left" />All homes</a>
 		{
 			photos.length > 0 && (
-				<div class="photos" data-gallery={JSON.stringify(photos.map((p) => ({ src: p.full, alt: p.alt })))}>
-					{photos.slice(0, 3).map((photo, i) => (
-						<button type="button" data-open={i} aria-label={`Open photo ${i + 1} of ${photos.length}`}>
-							<img src={photo.small} alt={photo.alt} />
+				<div class="photos" data-count={Math.min(photos.length, 5)} data-gallery={JSON.stringify(photos.map((p) => ({ src: p.full, alt: p.alt })))}>
+					{photos.slice(0, 5).map((photo, i) => (
+						<button type="button" class:list={{ "wide-only": i > 2 }} data-open={i} aria-label={`Open photo ${i + 1} of ${photos.length}`}>
+							{i === 0 ? (
+								<img src={photo.small} srcset={`${photo.small} 800w, ${photo.full} 1400w`} sizes="(min-width: 768px) 50vw, 40vw" alt={photo.alt} />
+							) : (
+								<img src={photo.small} alt={photo.alt} loading={i > 2 ? "lazy" : "eager"} />
+							)}
 						</button>
 					))}
-					<span class="photo-count">{photos.length} photos</span>
-					<button type="button" class="view-all" data-open="0">View all {photos.length} photos</button>
+					<span class="photo-count phone-only">{photos.length} photos</span>
+					<button type="button" class="view-all" data-open="0"><span class="wide-only"><Icon name="camera" /></span>{photos.length === 1 ? "View photo" : `View all ${photos.length} photos`}</button>
 				</div>
 			)
 		}
-		<div class="heading">
-			<h1>{home.address}</h1>
-			<p class="badge">{home.status} {home.date}</p>
-		</div>
-		<h2 class="title">{home.title}</h2>
-		<p class="description">{home.shortDescription}</p>
-
-		<div class="rent-panel">
-			<div>
-				{home.rent && <p class="rent">{home.rent}<small>/month</small></p>}
-				{home.extraPersonFee && <p class="fee">{home.extraPersonFee}</p>}
+		<div class="main">
+			<div class="heading">
+				<h1>{home.address}</h1>
+				<p class="tag phone-only">{home.status} {home.date}</p>
 			</div>
-			{home.walk && <p class="walk">{home.walk}</p>}
+			<h2 class="title">
+				<span class="phone-only">{home.title}</span>
+				<span class="wide-only">{[home.wideTitle, home.city].filter(Boolean).join(" · ")}</span>
+			</h2>
+			<p class="description phone-only">{home.shortDescription}</p>
+
+			<div class="rent-panel phone-only">
+				<div>
+					{home.rent && <p class="rent">{home.rent}<small>/month</small></p>}
+					{home.extraPersonFee && <p class="fee">{home.extraPersonFee}</p>}
+				</div>
+				{home.walk && <p class="walk">{home.walk}</p>}
+			</div>
+
+			<Facts facts={home.facts} />
+
+			{
+				home.features.length > 0 && (
+					<>
+						<h2 class="features-title">Property <span>Features</span></h2>
+						<Features features={home.features} />
+					</>
+				)
+			}
+
+			<div class="wide-only">
+				<h2 class="features-title">Good to know</h2>
+				<Questions items={goodToKnow} single />
+			</div>
+
+			<div class="share phone-only">
+				<span>Interested in this home?</span>
+				<button type="button" data-share={home.address}>
+					<Icon name="share" /><span data-share-label>Share This Home</span>
+				</button>
+			</div>
+			<div class="actions phone-only">
+				<a href={textAboutHome}>Text Us</a>
+				{home.videoUrl && <a class="light" href={home.videoUrl} data-video={`${home.address} video tour`}>Watch Video</a>}
+				{home.applyUrl && <a href={home.applyUrl} target="_blank" rel="noopener">Apply</a>}
+			</div>
 		</div>
 
-		<Facts facts={home.facts} />
-
-		{
-			home.features.length > 0 && (
-				<>
-					<h2 class="features-title">Property Features</h2>
-					<ul class="features">
-						{home.features.map((feature) => <li>{feature}</li>)}
-					</ul>
-				</>
-			)
-		}
-
-		<div class="share">
-			<span>Interested in this home?</span>
-			<button type="button" data-share={home.address}>
-				<Icon name="share" /><span data-share-label>Share This Home</span>
+		<aside class="panel wide-only" aria-label="Rent and contact">
+			<p class:list={["badge", { available: home.available }]}>{home.status} {home.date}</p>
+			{home.rent && <p class="panel-rent"><strong>{home.rent}</strong> / month</p>}
+			{home.extraPersonFee && <p class="panel-fee">{home.extraPersonFee}</p>}
+			{home.walk && <p class="panel-walk"><Icon name="walk" />{home.walk}</p>}
+			<a class="btn solid" href={textAboutHome}><Icon name="message" />Text about this home</a>
+			<div class="pair">
+				<a class="btn" href={callUrl}><Icon name="phone" />Call</a>
+				{home.videoUrl && <a class="btn" href={home.videoUrl} data-video={`${home.address} video tour`}><Icon name="play" />Video</a>}
+			</div>
+			{home.applyUrl && <a class="btn" href={home.applyUrl} target="_blank" rel="noopener">Apply now</a>}
+			<button type="button" class="panel-share" data-share={home.address}>
+				<Icon name="share" /><span data-share-label>Share this home</span>
 			</button>
-		</div>
-		<div class="actions">
-			<a href={textUrl(`Hi Rena, I'm interested in ${home.address}.`)}>Text Us</a>
-			{home.videoUrl && <a class="light" href={home.videoUrl} data-video={`${home.address} video tour`}>Watch Video</a>}
-			{home.applyUrl && <a href={home.applyUrl} target="_blank" rel="noopener">Apply</a>}
-		</div>
+		</aside>
+
+		<section class="other wide-only" data-other-than={home.slug} hidden></section>
 	</article>
 
-	<dialog id="viewer" aria-label={`${home.address} photos`}>
-		<button type="button" class="close" data-close aria-label="Close photos">×</button>
+	<dialog id="viewer" class="overlay" aria-label={`${home.address} photos`}>
+		<button type="button" data-close aria-label="Close photos">×</button>
 		<img src="" alt="" />
 		<div class="viewer-bar">
 			<button type="button" data-step="-1" aria-label="Previous photo">‹</button>
@@ -90,20 +128,22 @@ const description = [home.title, home.shortDescription, home.rent && `${home.ren
 			<button type="button" data-step="1" aria-label="Next photo">›</button>
 		</div>
 	</dialog>
-	<dialog id="video" aria-label={`${home.address} video tour`}>
-		<button type="button" class="close" data-close aria-label="Close video">×</button>
-		<div class="video-frame"></div>
-	</dialog>
+	<VideoWindow />
 </Base>
 
 <script>
 	import "../lib/details";
+	import "../lib/other-home";
 </script>
 
 <style>
 	article {
 		display: grid;
 		padding: var(--gap-medium) var(--gap-page-side);
+	}
+	.main {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 	}
 	button {
 		border: 0;
@@ -125,45 +165,11 @@ const description = [home.title, home.shortDescription, home.rent && `${home.ren
 		border-radius: var(--round-small);
 		background: var(--color-photo-back);
 	}
-	.photos button:nth-of-type(1):not(.view-all) {
-		grid-area: 1 / 2;
-	}
-	.photos button:nth-of-type(2):not(.view-all) {
-		grid-area: 1 / 1 / 3 / 2;
-	}
-	.photos button:nth-of-type(3):not(.view-all) {
-		grid-area: 2 / 2;
-	}
 	.photos img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 	}
-	.photo-count,
-	.view-all {
-		position: absolute;
-		border-radius: var(--round-small);
-		background: var(--color-photo-label);
-		color: var(--color-on-dark);
-		font-weight: var(--weight-bold);
-		line-height: var(--line-normal);
-	}
-	.photo-count {
-		top: var(--gap-medium);
-		left: var(--gap-medium);
-		padding: var(--gap-small) var(--gap-medium);
-		font-size: var(--text-small);
-		pointer-events: none;
-	}
-	.view-all {
-		right: var(--gap-medium);
-		bottom: var(--gap-medium);
-		max-width: 33%;
-		min-height: var(--size-button);
-		padding: var(--gap-tiny) var(--gap-medium);
-		font-size: var(--text-tiny);
-	}
-
 	.heading {
 		display: flex;
 		align-items: center;
@@ -175,7 +181,7 @@ const description = [home.title, home.shortDescription, home.rent && `${home.ren
 		font-weight: var(--weight-heavy);
 		line-height: var(--line-tight);
 	}
-	.badge {
+	.tag {
 		display: flex;
 		align-items: center;
 		min-height: var(--size-badge);
@@ -243,39 +249,6 @@ const description = [home.title, home.shortDescription, home.rent && `${home.ren
 		line-height: 1;
 	}
 
-	.features-title {
-		margin-top: var(--gap-section);
-		font-size: var(--text-section-title);
-		font-weight: var(--weight-heavy);
-		line-height: var(--line-normal);
-	}
-	.features {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--gap-medium);
-		margin-top: var(--gap-medium);
-		list-style: none;
-	}
-	.features li {
-		display: flex;
-		gap: var(--gap-small);
-		font-size: var(--text-note);
-		line-height: var(--line-normal);
-	}
-	.features li::before {
-		content: "✓";
-		display: flex;
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		width: var(--size-check);
-		height: var(--size-check);
-		border-radius: 50%;
-		background: var(--color-badge);
-		color: var(--color-on-dark);
-		font-weight: var(--weight-heavy);
-	}
-
 	.share {
 		display: flex;
 		align-items: center;
@@ -321,44 +294,14 @@ const description = [home.title, home.shortDescription, home.rent && `${home.ren
 		color: var(--color-heading-blue);
 	}
 
-	/* Full-screen photo viewer and video window */
-	dialog {
-		width: 100%;
-		max-width: none;
-		height: 100%;
-		max-height: none;
-		padding: 0;
-		border: 0;
-		background: var(--color-overlay);
-		color: var(--color-on-dark);
+	#viewer[open] {
+		grid-template-rows: minmax(0, 1fr) auto;
 	}
-	dialog[open] {
-		display: grid;
-		place-items: center;
-	}
-	dialog img {
+	#viewer img {
 		width: 100%;
 		height: 100%;
 		min-height: 0;
 		object-fit: contain;
-	}
-	#viewer[open] {
-		grid-template-rows: minmax(0, 1fr) auto;
-	}
-	.close {
-		position: absolute;
-		z-index: 1;
-		top: var(--gap-medium);
-		right: var(--gap-medium);
-	}
-	dialog button {
-		width: var(--size-button);
-		height: var(--size-button);
-		border-radius: 50%;
-		background: var(--color-arrow-back);
-		color: var(--color-text);
-		font-size: var(--text-arrow);
-		line-height: 1;
 	}
 	.viewer-bar {
 		display: flex;
@@ -367,24 +310,222 @@ const description = [home.title, home.shortDescription, home.rent && `${home.ren
 		padding: var(--gap-medium);
 		font-size: var(--text-large);
 	}
-	.video-frame {
-		width: 100%;
-		max-width: var(--desktop-page-width);
-		aspect-ratio: var(--shape-video);
-	}
-	.video-frame :global(iframe) {
-		width: 100%;
-		height: 100%;
-		border: 0;
+
+	@media (max-width: 767.98px) {
+		.photos button:nth-of-type(1):not(.view-all) {
+			grid-area: 1 / 2;
+		}
+		.photos button:nth-of-type(2):not(.view-all) {
+			grid-area: 1 / 1 / 3 / 2;
+		}
+		.photos button:nth-of-type(3):not(.view-all) {
+			grid-area: 2 / 2;
+		}
+		.photo-count,
+		.view-all {
+			position: absolute;
+			border-radius: var(--round-small);
+			background: var(--color-photo-label);
+			color: var(--color-on-dark);
+			font-weight: var(--weight-bold);
+			line-height: var(--line-normal);
+		}
+		.photo-count {
+			top: var(--gap-medium);
+			left: var(--gap-medium);
+			padding: var(--gap-small) var(--gap-medium);
+			font-size: var(--text-small);
+			pointer-events: none;
+		}
+		.view-all {
+			right: var(--gap-medium);
+			bottom: var(--gap-medium);
+			max-width: 33%;
+			min-height: var(--size-button);
+			padding: var(--gap-tiny) var(--gap-medium);
+			font-size: var(--text-tiny);
+		}
+
+		.features-title {
+			margin-top: var(--gap-section);
+			font-size: var(--text-section-title);
+			font-weight: var(--weight-heavy);
+			line-height: var(--line-normal);
+		}
+		.features-title + :global(ul) {
+			margin-top: var(--gap-medium);
+		}
 	}
 
 	@media (min-width: 768px) {
 		article {
-			max-width: var(--desktop-details-width);
-			margin: 0 auto;
+			grid-template-columns: minmax(0, 1fr) var(--width-panel);
+			align-items: start;
+			column-gap: var(--gap-column);
+			padding: calc(var(--gap-medium) * 2) var(--gap-gutter) calc(var(--gap-medium) * 4);
 		}
+		.back,
+		.photos,
+		.other {
+			grid-column: 1 / -1;
+		}
+		.back {
+			display: inline-flex;
+			align-items: center;
+			justify-self: start;
+			gap: var(--gap-tiny);
+			min-height: var(--size-button);
+			margin: calc(var(--gap-near) * -1) 0 var(--gap-tiny) calc(var(--gap-tiny) * -1);
+			color: var(--color-blue);
+			font-weight: var(--weight-strong);
+			text-decoration: none;
+		}
+
+		/* Photo 1 large, the next four small. With fewer photos the rest grow. */
 		.photos {
-			height: var(--desktop-photo-group);
+			grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+			gap: var(--gap-near);
+			margin-bottom: calc(var(--gap-row) * 2);
+			overflow: hidden;
+			border-radius: var(--round-card);
+		}
+		.photos [data-open]:not(.view-all) {
+			border-radius: 0;
+		}
+		.photos button:nth-of-type(1) {
+			grid-row: span 2;
+		}
+		.photos[data-count="1"] button:nth-of-type(1) {
+			grid-column: 1 / -1;
+		}
+		.photos[data-count="2"] button:nth-of-type(2) {
+			grid-area: 1 / 2 / 3 / 4;
+		}
+		.photos[data-count="3"] button:nth-of-type(n + 2):not(.view-all),
+		.photos[data-count="4"] button:nth-of-type(4) {
+			grid-column: span 2;
+		}
+		.view-all {
+			position: absolute;
+			right: var(--gap-button);
+			bottom: var(--gap-button);
+			display: flex;
+			align-items: center;
+			gap: var(--gap-near);
+			min-height: var(--size-button);
+			padding: 0 var(--gap-button);
+			border-radius: var(--round-badge);
+			background: var(--color-page);
+			color: var(--color-navy);
+			font-size: var(--text-large);
+			font-weight: var(--weight-strong);
+		}
+		.photos [data-open]:focus-visible {
+			outline-offset: calc(var(--focus-line) * -1);
+		}
+
+		h1 {
+			font-size: var(--text-address);
+			font-weight: var(--weight-title);
+			line-height: var(--line-heading);
+		}
+		.title {
+			margin: var(--gap-small) 0 var(--gap-type);
+			color: var(--color-blue);
+			font-size: var(--text-type);
+			font-weight: var(--weight-strong);
+			line-height: var(--line-loose);
+			letter-spacing: normal;
+		}
+		.features-title,
+		.other :global(h2) {
+			margin: calc(var(--gap-medium) * 4) 0 var(--gap-row);
+			font-size: var(--text-card-title);
+		}
+		.features-title span {
+			text-transform: lowercase;
+		}
+
+		.panel {
+			display: grid;
+			gap: var(--gap-button);
+			padding: var(--gap-panel);
+			border: var(--line) solid var(--color-soft-line);
+			border-radius: var(--round-card);
+			box-shadow: var(--shadow-panel);
+		}
+		.panel .badge {
+			justify-self: start;
+		}
+		.panel-rent,
+		.other :global(.other-rent),
+		.panel-fee {
+			color: var(--color-text-soft);
+		}
+		.panel-rent {
+			line-height: var(--line-tight);
+		}
+		.panel-rent strong,
+		.other :global(.other-rent strong) {
+			color: var(--color-navy);
+			font-weight: var(--weight-title);
+		}
+		.panel-rent strong {
+			font-size: var(--text-panel-rent);
+		}
+		.panel-fee {
+			font-size: var(--text-large);
+		}
+		.panel-walk {
+			display: flex;
+			align-items: center;
+			gap: var(--gap-near);
+			color: var(--color-blue);
+			font-weight: var(--weight-strong);
+		}
+		.pair {
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: minmax(0, 1fr);
+			gap: var(--gap-button);
+		}
+		.panel-share {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: var(--gap-near);
+			min-height: var(--size-button);
+			margin: calc(var(--gap-near) * -1) 0;
+			background: none;
+			color: var(--color-blue);
+			font-size: inherit;
+			font-weight: var(--weight-strong);
+		}
+
+		/* This box is fetched from another-home.astro. */
+		.other :global(.other-card) {
+			display: flex;
+			align-items: center;
+			gap: var(--gap-item);
+			padding-right: var(--gap-item);
+			overflow: hidden;
+			border: var(--line) solid var(--color-soft-line);
+			border-radius: var(--round-card);
+		}
+		.other :global(.other-card img) {
+			width: var(--width-other-photo);
+			height: var(--height-other-photo);
+			object-fit: cover;
+		}
+		.other :global(.other-card div) {
+			flex: 1;
+			min-width: 0;
+		}
+		.other :global(.other-card h3) {
+			font-size: var(--text-item-title);
+		}
+		.other :global(.other-rent strong) {
+			font-size: var(--text-other-rent);
 		}
 	}
 </style>

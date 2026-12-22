@@ -3,10 +3,16 @@ import { getEmDashCollection } from "emdash";
 import closeToCampus from "../assets/hero/hero-close-to-campus.webp";
 import nearSdsu from "../assets/hero/hero-near-sdsu.webp";
 import driveway from "../assets/hero/hero-surf-driveway.webp";
+import kitchen from "../assets/hero/hero-kitchen-living-room.webp";
 import livingRoom from "../assets/hero/hero-surf-living-room.webp";
 import HomeCard from "../components/HomeCard.astro";
+import Icon from "../components/Icon.astro";
+import Questions from "../components/Questions.astro";
+import VideoWindow from "../components/VideoWindow.astro";
 import Base from "../layouts/Base.astro";
-import { toHome } from "../lib/homes";
+import { bedroomRange, toHome } from "../lib/homes";
+import { EMAIL, GENERAL_MESSAGE, PHONE_TEXT, callUrl, textUrl } from "../lib/site";
+import { QUESTIONS, WHY_A_HOUSE } from "../lib/words";
 
 const { entries, error, cacheHint } = await getEmDashCollection("homes", {
 	orderBy: { position: "asc" },
@@ -16,6 +22,16 @@ if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 const homes = entries.map((entry) => toHome(entry.data, entry.id, Astro.url.origin));
 
+const videos = homes.filter((home) => home.videoUrl && home.videoPhoto);
+// The words take the first spot, so 3, 6 or 7 videos fit rows of four best.
+const videoColumns = videos.length < 3 ? "words" : videos.length === 3 || videos.length > 5 ? "4" : "3";
+const questions = QUESTIONS.map(({ question, answer }) => ({ title: question, text: answer }));
+const contacts = [
+	{ icon: "message", label: "Text", value: PHONE_TEXT, href: textUrl(GENERAL_MESSAGE) },
+	{ icon: "phone", label: "Call", value: PHONE_TEXT, href: callUrl },
+	{ icon: "email", label: "Email", value: EMAIL, href: `mailto:${EMAIL}` },
+];
+
 const hero = [
 	{ image: nearSdsu, alt: "SDSU walk-to-campus graphic with home and campus pictures" },
 	{ image: closeToCampus, alt: "Illustrated map showing the homes near the SDSU campus" },
@@ -24,21 +40,96 @@ const hero = [
 ];
 ---
 <Base title="Rena's Rentals | SDSU Off-Campus Housing">
-	<h1 class="for-screen-readers">Rena's Rentals: homes near SDSU</h1>
-	<div class="hero" tabindex="0" role="region" aria-label="Pictures, swipe to see more">
+	<h1 class="for-screen-readers phone-only">Rena's Rentals: homes near SDSU</h1>
+	<div class="hero phone-only" tabindex="0" role="region" aria-label="Pictures, swipe to see more">
 		{hero.map((slide, i) => (
-			<img src={slide.image.src} alt={slide.alt} width={slide.image.width} height={slide.image.height} loading={i === 0 ? "eager" : "lazy"} />
+			<picture>
+				{/* On desktop this spot is hidden, so let it fetch the photo desktop shows instead. */}
+				{i === 0 && <source media="(min-width: 768px)" srcset={kitchen.src} />}
+				<img src={slide.image.src} alt={slide.alt} width={slide.image.width} height={slide.image.height} loading={i === 0 ? "eager" : "lazy"} />
+			</picture>
 		))}
 	</div>
-	<div class="intro">
+	<div class="intro phone-only">
 		<p class="lead-in">Compare the homes</p>
 		<h2>Tour our Homes near SDSU</h2>
 		<p>Our homes are within easy walking distance to SDSU and a short drive to the beach and surf. Scroll down for photos, video tours and availability.</p>
 	</div>
-	<section class="homes" id="homes" aria-label="Homes">
-		{homes.map((home, i) => <HomeCard home={home} first={i === 0} />)}
+
+	<section class="top wide-only">
+		<div>
+			<h1>Live in a real house, <br />a 10-minute walk <br />from SDSU</h1>
+			<p>{bedroomRange(homes)} on 63rd Street, with kitchens, living space and room for your group.</p>
+			<div class="buttons">
+				<a class="btn solid" href={textUrl(GENERAL_MESSAGE)}><Icon name="message" />Text for tour times</a>
+				<a class="btn" href="#homes">See the homes</a>
+			</div>
+		</div>
+		<img src={kitchen.src} alt="View from a kitchen counter into the living room" width={kitchen.width} height={kitchen.height} loading="lazy" />
+	</section>
+
+	<section class="homes-section" id="homes" aria-label="Homes">
+		<div class="homes-heading wide-only">
+			<h2>Homes near SDSU</h2>
+			<p>Easy walking distance to SDSU and a short drive to the beach and surf.</p>
+		</div>
+		<div class="homes">
+			{homes.map((home, i) => <HomeCard home={home} first={i === 0} />)}
+			{homes.length % 2 === 1 && (
+				<div class="help wide-only">
+					<h3>Not sure which home fits?</h3>
+					<a class="btn solid" href={textUrl(GENERAL_MESSAGE)}><Icon name="message" />Text us</a>
+				</div>
+			)}
+		</div>
 		{homes.length === 0 && <p class="empty">No homes are listed right now.</p>}
 	</section>
+
+	<section class="why">
+		<h2>More room and more privacy</h2>
+		<div class="reasons">
+			{WHY_A_HOUSE.map((reason) => <div><h3>{reason.title}</h3><p>{reason.text}</p></div>)}
+		</div>
+	</section>
+
+	{videos.length > 0 && (
+		<section class="videos" id="videos" data-columns={videoColumns}>
+			<div class="videos-heading">
+				<h2>Start with the video</h2>
+				<p class="wide-only">Walk through each home, then text for current availability.</p>
+			</div>
+			{videos.map((home) => (
+				<a href={home.videoUrl} data-video={`${home.address} video tour`} aria-label={`Watch the ${home.address} video tour`}>
+					<span class="still">
+						<img src={home.videoPhoto.small} alt="" loading="lazy" decoding="async" />
+						<span class="play"><Icon name="play" /></span>
+					</span>
+					<h3>{home.address}</h3>
+				</a>
+			))}
+		</section>
+	)}
+
+	<section class="faq" id="faq">
+		<h2>Common questions</h2>
+		<Questions items={questions} />
+	</section>
+
+	<section class="contact" id="contact">
+		<div>
+			<h2>Request a tour</h2>
+			<p>Send your group size, preferred home, and timing.</p>
+		</div>
+		<div class="ways">
+			{contacts.map((way) => (
+				<a href={way.href} aria-label={`${way.label} ${way.value}`}>
+					<Icon name={way.icon} />
+					<span><small>{way.label}</small><strong class="wide-only">{way.value}</strong></span>
+				</a>
+			))}
+		</div>
+	</section>
+	<VideoWindow />
 </Base>
 
 <style>
@@ -55,13 +146,15 @@ const hero = [
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
 	}
-	.hero img {
+	.hero picture {
 		flex: 0 0 100%;
+		scroll-snap-align: start;
+	}
+	.hero img {
 		width: 100%;
 		height: auto;
 		aspect-ratio: var(--shape-hero);
 		object-fit: cover;
-		scroll-snap-align: start;
 	}
 	.intro {
 		padding: var(--gap-medium) var(--gap-page-side);
@@ -70,6 +163,7 @@ const hero = [
 	.lead-in {
 		font-size: var(--text-large);
 		font-weight: var(--weight-heavy);
+		line-height: var(--line-loose);
 	}
 	.homes {
 		display: grid;
@@ -79,17 +173,256 @@ const hero = [
 		padding: var(--gap-section);
 		text-align: center;
 	}
+
+	/* ---------- Sections below the homes ---------- */
+	.why,
+	.videos,
+	.faq,
+	.contact {
+		padding: var(--gap-band) var(--gap-gutter);
+		font-size: var(--text-copy);
+	}
+	h2 {
+		font-size: var(--text-section);
+		font-weight: var(--weight-title);
+		line-height: var(--line-heading);
+	}
+	.videos h2,
+	.faq h2,
+	.videos h3 {
+		color: var(--color-navy);
+	}
+	.why,
+	.contact {
+		background: var(--color-navy);
+		color: var(--color-on-dark);
+	}
+	.why {
+		margin-top: var(--gap-between-homes);
+	}
+	.why p,
+	.contact p {
+		color: var(--color-on-navy-soft);
+	}
+	.reasons {
+		display: grid;
+		gap: var(--gap-item);
+		margin-top: var(--gap-medium);
+	}
+	.reasons h3,
+	.videos h3 {
+		font-size: var(--text-lead);
+		line-height: var(--line-heading);
+	}
+	.reasons p {
+		margin-top: var(--gap-hair);
+	}
+	.videos {
+		display: grid;
+		gap: var(--gap-item);
+		padding-bottom: 0;
+	}
+	.videos a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.videos h3 {
+		margin-top: var(--gap-small);
+	}
+	.still {
+		position: relative;
+		display: block;
+		aspect-ratio: var(--shape-video);
+		overflow: hidden;
+		border-radius: var(--round-video);
+		background: var(--color-photo-back);
+	}
+	.still img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.play {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		width: var(--size-play);
+		height: var(--size-play);
+		margin: auto;
+		border-radius: 50%;
+		background: var(--color-play-back);
+		box-shadow: var(--shadow-play);
+		color: var(--color-blue);
+	}
+	.ways {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--gap-medium);
+		margin-top: var(--gap-large);
+	}
+	.ways a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--gap-small);
+		min-height: var(--size-button);
+		border-radius: var(--round-button);
+		background: var(--color-page);
+		color: var(--color-blue);
+		font-weight: var(--weight-strong);
+		text-decoration: none;
+	}
+	.ways small {
+		font-size: var(--text-copy);
+	}
+
 	@media (min-width: 768px) {
-		.hero,
-		.intro,
-		.homes {
-			max-width: var(--desktop-page-width);
-			margin: 0 auto;
+		h3 {
+			font-size: var(--text-item-title);
+		}
+		.top {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.176fr);
+			align-items: center;
+			gap: var(--gap-column);
+			padding: calc(var(--gap-medium) * 4) var(--gap-gutter) 0;
+		}
+		.top h1 {
+			font-size: var(--text-hero);
+			font-weight: var(--weight-title);
+		}
+		.top p {
+			margin: calc(var(--gap-medium) * 2) 0 var(--gap-item);
+			color: var(--color-text-soft);
+			font-size: var(--text-hero-copy);
+		}
+		.top img {
+			width: 100%;
+			height: var(--height-hero-photo);
+			border-radius: var(--round-card);
+			object-fit: cover;
+		}
+		.buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--gap-button);
+		}
+		.homes-section {
+			padding: var(--gap-band) var(--gap-gutter);
+		}
+		.homes-heading p {
+			margin: var(--gap-small) 0 var(--gap-card);
+			color: var(--color-text-soft);
 		}
 		.homes {
-			grid-template-columns: repeat(auto-fit, minmax(var(--desktop-card-width), 1fr));
-			gap: var(--desktop-gap);
-			padding: var(--desktop-gap) var(--gap-page-side);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--gap-item);
+		}
+		/* Fills the empty spot beside the last card when the number of homes is odd. */
+		.help {
+			display: grid;
+			place-content: center;
+			justify-items: center;
+			gap: var(--gap-row);
+			padding: var(--gap-card);
+			border-radius: var(--round-card);
+			background: var(--color-pale);
+			text-align: center;
+		}
+		.why {
+			margin-top: 0;
+			padding-block: var(--gap-band-inside);
+			background: var(--color-pale);
+			color: var(--color-text);
+		}
+		.why p,
+		.videos-heading p {
+			color: var(--color-text-soft);
+		}
+		.reasons {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: calc(var(--gap-card) * 2);
+			margin-top: var(--gap-card);
+		}
+		.reasons h3,
+		.videos h3 {
+			font-size: var(--text-item-title);
+		}
+		.reasons p {
+			margin-top: var(--gap-small);
+		}
+		.videos {
+			grid-template-columns: var(--width-video-words) repeat(2, minmax(0, 1fr));
+			align-items: start;
+			gap: calc(var(--gap-medium) * 4);
+		}
+		.videos[data-columns="3"] {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.videos[data-columns="4"] {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: var(--gap-item);
+		}
+		.videos-heading {
+			align-self: center;
+		}
+		.videos-heading p,
+		.videos h3 {
+			margin-top: var(--gap-near);
+		}
+		.faq {
+			padding-bottom: calc(var(--gap-card) * 2);
+		}
+		.faq :global(.questions) {
+			margin-top: var(--gap-button);
+		}
+		.contact {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--gap-item);
+			padding-block: calc(var(--gap-button) * 3);
+		}
+		.contact h2 {
+			color: inherit;
+		}
+		.contact p {
+			margin-top: var(--gap-tiny);
+		}
+		.ways {
+			display: flex;
+			flex: none;
+			gap: var(--gap-button);
+			margin: 0;
+		}
+		.ways a {
+			justify-content: flex-start;
+			gap: var(--gap-button);
+			padding: var(--gap-button) var(--gap-type);
+			line-height: var(--line-normal);
+		}
+		.ways span {
+			display: grid;
+		}
+		.ways small {
+			color: var(--color-text-soft);
+			font-size: var(--text-fine);
+			font-weight: var(--weight-medium);
+		}
+		.ways strong {
+			color: var(--color-navy);
+			font-weight: inherit;
+		}
+	}
+	/* Not enough room for two cards side by side, or for the contact words and buttons in one line. */
+	@media (min-width: 768px) and (max-width: 979.98px) {
+		.homes {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.contact {
+			flex-direction: column;
+			align-items: flex-start;
 		}
 	}
 </style>

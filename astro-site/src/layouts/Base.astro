@@ -5,7 +5,8 @@ import { getSiteSettingsWithCacheHint } from "emdash";
 import { createPublicPageContext } from "emdash/page";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import logo from "../assets/palm-logo.jpg";
-import { APPLY_URL } from "../lib/site";
+import Icon from "../components/Icon.astro";
+import { APPLY_URL, GENERAL_MESSAGE, PHONE_TEXT, textUrl } from "../lib/site";
 
 interface Props {
 	title: string;
@@ -51,14 +52,24 @@ const page = createPublicPageContext({
 				<img src={logo.src} alt="" width={logo.width} height={logo.height} />
 				<span><strong>{siteName}</strong><small>{tagline}</small></span>
 			</a>
-			<nav aria-label="Main">
+			<nav class="wide-only" aria-label="Main">
+				<a href="/#homes">Homes</a>
+				<a href="/#videos">Videos</a>
+				<a href="/#faq">FAQ</a>
+				<a href="/#contact">Contact</a>
+			</nav>
+			<div class="buttons phone-only">
 				{backTo && <a class="button" href={backTo} data-back>Back</a>}
 				<a class="button" href={APPLY_URL} target="_blank" rel="noopener">Apply Now</a>
-			</nav>
+			</div>
+			<div class="buttons wide-only">
+				<a class="btn" href={textUrl(GENERAL_MESSAGE)}><Icon name="message" />Text {PHONE_TEXT}</a>
+				<a class="btn solid" href={APPLY_URL} target="_blank" rel="noopener">Apply now</a>
+			</div>
 		</header>
 		<main><slot /></main>
 		<footer>
-			<p>SDSU House Living by Rena's Rentals. Equal Housing Opportunity.</p>
+			<p><span class="phone-only">SDSU House Living by </span><span class="wide-only">© {new Date().getFullYear()} </span>Rena's Rentals. Equal Housing Opportunity.</p>
 			<p>Rena's Rentals is not affiliated with or endorsed by SDSU.</p>
 		</footer>
 		<EmDashBodyEnd page={page} />
@@ -67,13 +78,17 @@ const page = createPublicPageContext({
 
 <script>
 	// "Back" returns to the exact spot on the homepage when the visitor came from there.
-	document.querySelector<HTMLAnchorElement>("[data-back]")?.addEventListener("click", (event) => {
-		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-		if (document.referrer && new URL(document.referrer).origin === location.origin) {
-			event.preventDefault();
-			history.back();
-		}
-	});
+	for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-back]")) {
+		link.addEventListener("click", (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			// Coming from another home's page, "back" would not be the homepage.
+			const from = document.referrer ? new URL(document.referrer) : null;
+			if (from?.origin === location.origin && from.pathname === "/") {
+				event.preventDefault();
+				history.back();
+			}
+		});
+	}
 </script>
 
 <style>
@@ -85,7 +100,7 @@ const page = createPublicPageContext({
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--gap-medium);
-		padding: var(--gap-tiny) var(--gap-page-side);
+		padding: var(--gap-tiny) var(--gap-gutter);
 		border-bottom: var(--line) solid var(--color-soft-line);
 		background: var(--color-header);
 	}
@@ -111,7 +126,7 @@ const page = createPublicPageContext({
 	.brand small {
 		font-size: var(--text-tiny);
 	}
-	nav {
+	.buttons {
 		display: flex;
 		flex: none;
 		gap: var(--gap-small);
@@ -130,9 +145,74 @@ const page = createPublicPageContext({
 		white-space: nowrap;
 	}
 	footer {
-		padding: var(--gap-large) var(--gap-page-side);
+		padding: var(--gap-large) var(--gap-gutter);
 		color: var(--color-text-soft);
 		font-size: var(--text-small);
 		text-align: center;
+	}
+	@media (min-width: 768px) {
+		header {
+			min-height: var(--size-desktop-header);
+			gap: var(--gap-item);
+		}
+		.brand {
+			gap: var(--gap-button);
+		}
+		.brand img {
+			width: var(--size-desktop-logo);
+			height: var(--size-desktop-logo);
+			border-radius: 50%;
+			object-fit: cover;
+		}
+		.brand strong {
+			color: var(--color-navy);
+			font-size: var(--text-brand);
+			line-height: var(--line-heading);
+			white-space: nowrap;
+		}
+		.brand small {
+			color: var(--color-text-soft);
+			font-size: var(--text-fine);
+			line-height: var(--line-normal);
+			white-space: nowrap;
+		}
+		nav {
+			display: flex;
+			gap: var(--gap-nav);
+			margin: 0 auto;
+		}
+		nav a {
+			display: flex;
+			align-items: center;
+			min-height: var(--size-button);
+			padding: 0 var(--gap-tiny);
+			color: inherit;
+			font-weight: var(--weight-strong);
+			text-decoration: none;
+		}
+		nav a:hover {
+			color: var(--color-blue);
+		}
+		.buttons {
+			gap: var(--gap-button);
+		}
+		footer {
+			display: flex;
+			justify-content: space-between;
+			gap: var(--gap-item);
+			padding-block: var(--gap-card);
+			border-top: var(--line) solid var(--color-soft-line);
+			font-size: var(--text-fine);
+			text-align: left;
+		}
+	}
+	/* Between a phone and a full desktop there is no room for the section links. */
+	@media (min-width: 768px) and (max-width: 979.98px) {
+		nav {
+			display: none;
+		}
+		.buttons {
+			margin-left: auto;
+		}
 	}
 </style>
