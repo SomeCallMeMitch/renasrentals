@@ -1,0 +1,137 @@
+---
+// The big pictures at the top of the homepage. They change by themselves;
+// computers also get arrows, dots and a pause button, phones swipe.
+import closeToCampus from "../assets/hero/hero-close-to-campus.webp";
+import nearSdsu from "../assets/hero/hero-near-sdsu.webp";
+import driveway from "../assets/hero/hero-surf-driveway.webp";
+import livingRoom from "../assets/hero/hero-surf-living-room.webp";
+
+const pictures = [
+	{ image: nearSdsu, alt: "SDSU walk-to-campus graphic with home and campus pictures" },
+	{ image: closeToCampus, alt: "Illustrated map showing the homes near the SDSU campus" },
+	{ image: driveway, alt: "Students loading surfboards onto a car outside a rental home" },
+	{ image: livingRoom, alt: "Students coming back from surfing into a shared living room" },
+];
+---
+<div class="top-pictures" role="region" aria-roledescription="carousel" aria-label="Pictures" data-top-pictures>
+	<div class="slides" tabindex="0" role="group" aria-label="Swipe or use the arrow keys to see more">
+		{pictures.map(({ image, alt }, i) => (
+			<img src={image.src} alt={alt} width={image.width} height={image.height} loading={i === 0 ? "eager" : "lazy"} />
+		))}
+	</div>
+	<div class="controls" hidden>
+		<button type="button" class="arrow previous" data-step="-1" aria-label="Previous picture">‹</button>
+		<button type="button" class="arrow next" data-step="1" aria-label="Next picture">›</button>
+		<div class="dots">
+			<button type="button" class="pause" aria-label="Pause the pictures">
+				<svg viewBox="0 0 10 10" aria-hidden="true"><path class="is-moving" d="M2 1h2v8H2zM6 1h2v8H6z" /><path class="is-paused" d="M2 1l7 4-7 4z" /></svg>
+			</button>
+			{pictures.map((_, i) => (
+				<button type="button" class="dot" data-show={i} aria-label={`Picture ${i + 1} of ${pictures.length}`} aria-current={i === 0 ? "true" : undefined} />
+			))}
+		</div>
+	</div>
+</div>
+
+<script>
+	import { setUpTopPictures } from "../lib/top-pictures";
+	setUpTopPictures();
+</script>
+
+<style>
+	.top-pictures {
+		position: relative;
+	}
+	.slides {
+		display: flex;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+	/* "global" because the script adds one more picture. */
+	.slides :global(img) {
+		flex: 0 0 100%;
+		width: 100%;
+		height: auto;
+		aspect-ratio: var(--shape-hero);
+		object-fit: cover;
+		scroll-snap-align: start;
+	}
+	.controls {
+		display: none;
+	}
+	@media (min-width: 768px) {
+		.top-pictures {
+			max-width: var(--desktop-hero-width);
+			margin: 0 auto;
+		}
+		.controls {
+			display: block;
+		}
+	}
+	button {
+		padding: 0;
+		border: 0;
+	}
+	.arrow {
+		position: absolute;
+		top: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--size-button);
+		height: var(--size-button);
+		padding-bottom: var(--gap-tiny);
+		transform: translateY(-50%);
+		border-radius: 50%;
+		background: var(--color-arrow-back);
+		box-shadow: var(--shadow-arrow);
+		color: var(--color-text);
+		font-size: var(--text-arrow);
+		line-height: 1;
+	}
+	.previous {
+		left: var(--gap-small);
+	}
+	.next {
+		right: var(--gap-small);
+	}
+	.dots {
+		position: absolute;
+		bottom: var(--gap-hair);
+		left: 50%;
+		display: flex;
+		transform: translateX(-50%);
+		border-radius: var(--round-pill);
+		background: var(--color-photo-label);
+	}
+	.dots button {
+		display: grid;
+		place-items: center;
+		width: var(--size-dot-button);
+		height: var(--size-dot-button);
+		border-radius: 50%;
+		background: none;
+	}
+	.dot::before {
+		content: "";
+		width: var(--size-dot);
+		height: var(--size-dot);
+		border: var(--line) solid var(--color-on-dark);
+		border-radius: 50%;
+	}
+	.dot[aria-current]::before {
+		background: var(--color-on-dark);
+	}
+	.pause svg {
+		width: var(--size-dot);
+		fill: var(--color-on-dark);
+	}
+	.is-paused,
+	.pause[data-paused] .is-moving {
+		display: none;
+	}
+	.pause[data-paused] .is-paused {
+		display: inline;
+	}
+</style>

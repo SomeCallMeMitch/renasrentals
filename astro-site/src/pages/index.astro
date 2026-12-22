@@ -1,10 +1,7 @@
 ---
 import { getEmDashCollection } from "emdash";
-import closeToCampus from "../assets/hero/hero-close-to-campus.webp";
-import nearSdsu from "../assets/hero/hero-near-sdsu.webp";
-import driveway from "../assets/hero/hero-surf-driveway.webp";
-import livingRoom from "../assets/hero/hero-surf-living-room.webp";
 import HomeCard from "../components/HomeCard.astro";
+import TopPictures from "../components/TopPictures.astro";
 import Base from "../layouts/Base.astro";
 import { toHome } from "../lib/homes";
 
@@ -15,21 +12,10 @@ const { entries, error, cacheHint } = await getEmDashCollection("homes", {
 if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 const homes = entries.map((entry) => toHome(entry.data, entry.id, Astro.url.origin));
-
-const hero = [
-	{ image: nearSdsu, alt: "SDSU walk-to-campus graphic with home and campus pictures" },
-	{ image: closeToCampus, alt: "Illustrated map showing the homes near the SDSU campus" },
-	{ image: driveway, alt: "Students loading surfboards onto a car outside a rental home" },
-	{ image: livingRoom, alt: "Students coming back from surfing into a shared living room" },
-];
 ---
 <Base title="Rena's Rentals | SDSU Off-Campus Housing">
 	<h1 class="for-screen-readers">Rena's Rentals: homes near SDSU</h1>
-	<div class="hero" tabindex="0" role="region" aria-label="Pictures, swipe to see more">
-		{hero.map((slide, i) => (
-			<img src={slide.image.src} alt={slide.alt} width={slide.image.width} height={slide.image.height} loading={i === 0 ? "eager" : "lazy"} />
-		))}
-	</div>
+	<TopPictures />
 	<div class="intro">
 		<p class="lead-in">Compare the homes</p>
 		<h2>Tour our Homes near SDSU</h2>
@@ -49,20 +35,6 @@ const hero = [
 		overflow: hidden;
 		clip-path: inset(50%);
 	}
-	.hero {
-		display: flex;
-		overflow-x: auto;
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
-	}
-	.hero img {
-		flex: 0 0 100%;
-		width: 100%;
-		height: auto;
-		aspect-ratio: var(--shape-hero);
-		object-fit: cover;
-		scroll-snap-align: start;
-	}
 	.intro {
 		padding: var(--gap-medium) var(--gap-page-side);
 	}
@@ -80,17 +52,12 @@ const hero = [
 		text-align: center;
 	}
 	@media (min-width: 768px) {
-		.hero,
-		.intro,
-		.homes {
-			max-width: var(--desktop-hero-width);
-			margin: 0 auto;
-		}
 		/* The homes line up with the top picture. On narrow screens, where the
 		   picture touches the edges, they keep a small gap. */
 		.intro,
 		.homes {
 			max-width: min(var(--desktop-hero-width), 100% - 2 * var(--gap-page-side));
+			margin: 0 auto;
 			padding-inline: 0;
 		}
 		.homes {

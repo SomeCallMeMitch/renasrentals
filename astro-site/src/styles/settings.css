@@ -94,6 +94,8 @@
 	--size-logo: 44px;
 	--size-badge: 36px;
 	--size-walker: 24px;
+	--size-dot: 10px; /* dots on the top pictures */
+	--size-dot-button: 24px;
 	--shape-card-photo: 1.52; /* width divided by height */
 	--shape-hero: 2.34;
 	--shape-video: 1.7778;
