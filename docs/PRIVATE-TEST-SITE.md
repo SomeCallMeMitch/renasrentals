@@ -24,6 +24,8 @@ They live in Cloudflare: Workers & Pages, `renas-rentals-preview`, Settings, Var
 | `AI_DOOR` | `open` lets an AI app reach `/_emdash/api/mcp` and its sign-in addresses. EmDash's own key then protects them. Add it only after the administrator account exists, because until then whoever opens setup becomes the administrator. |
 | `TEST_KEY` | Public half of a throwaway key for automatic tests. Normally absent. |
 
+After any change here, wait a minute before opening the site. Cloudflare swaps the lock over gradually, and for about 45 seconds on December 22 some of its machines still ran the old lock, which had no password. They refused the style file and two pictures, so the homepage looked broken until it was reloaded.
+
 `node preview-lock/test.mjs` checks the lock. Changes to `preview-lock/` are not put online automatically; the site is.
 
 ## Putting a change online
