@@ -13,9 +13,11 @@ interface Props {
 	image?: string;
 	/** On a details page: the homepage card to go back to. */
 	backTo?: string;
+	/** Keeps a private page out of Google. */
+	noindex?: boolean;
 	content?: { collection: string; id: string; slug?: string | null };
 }
-const { title, description, image, backTo, content } = Astro.props;
+const { title, description, image, backTo, content, noindex } = Astro.props;
 const { data: settings, cacheHint } = await getSiteSettingsWithCacheHint();
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 const siteName = settings.title || "Rena's Rentals";
@@ -39,6 +41,7 @@ const page = createPublicPageContext({
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<link rel="icon" href={logo.src} />
+		{noindex && <meta name="robots" content="noindex" />}
 		<EmDashHead page={page} />
 	</head>
 	<body>

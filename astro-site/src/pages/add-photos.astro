@@ -1,0 +1,125 @@
+---
+// A private page for Rena's phone: pick or take photos, label them, save them
+// to the EmDash photo library. It changes nothing on the public pages. Claude
+// places the photos on a home after Rena says yes.
+import { getEmDashCollection } from "emdash";
+import Base from "../layouts/Base.astro";
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+if (!Astro.locals.user) return Astro.redirect("/_emdash/admin/login?redirect=/add-photos");
+
+const { entries, error } = await getEmDashCollection("homes", { orderBy: { position: "asc" }, limit: 50 });
+if (error) throw error;
+---
+<Base title="Add photos | Rena's Rentals" noindex>
+	<form id="add-photos">
+		<h1>Add photos</h1>
+		<label>
+			Which home?
+			<select name="home" required>
+				<option value="">Choose a home</option>
+				{entries.map((entry) => <option value={entry.id}>{entry.data.address}</option>)}
+			</select>
+		</label>
+		<label class="button">
+			Choose or take photos
+			<input type="file" accept="image/*" multiple />
+		</label>
+		<ul></ul>
+		<button class="button" type="submit" hidden>Save photos</button>
+		<p role="status"></p>
+		<div class="done" hidden>
+			<h2>Tell Claude this:</h2>
+			<p class="message"></p>
+			<button class="button" type="button" data-copy>Copy</button>
+		</div>
+	</form>
+</Base>
+
+<script>
+	import "../lib/add-photos";
+</script>
+
+<style>
+	form {
+		display: grid;
+		gap: var(--gap-medium);
+		max-width: var(--desktop-details-width);
+		margin: 0 auto;
+		padding: var(--gap-medium) var(--gap-page-side);
+	}
+	h1 {
+		font-size: var(--text-page-title);
+	}
+	h2 {
+		font-size: var(--text-large);
+	}
+	label {
+		font-weight: var(--weight-bold);
+	}
+	select,
+	form :global(li input) {
+		width: 100%;
+		min-height: var(--size-button);
+		padding: 0 var(--gap-medium);
+		border: var(--line) solid var(--color-panel-line);
+		border-radius: var(--round-small);
+		background: var(--color-page);
+		color: var(--color-text);
+		/* Smaller text makes iPhones zoom in when the box is tapped. */
+		font-size: var(--text-large);
+	}
+	.button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--size-button);
+		border: 0;
+		border-radius: var(--round-medium);
+		background: var(--color-brand);
+		color: var(--color-on-dark);
+		font-size: var(--text-large);
+		font-weight: var(--weight-bold);
+	}
+	.button:disabled {
+		opacity: 0.6;
+	}
+	.button:focus-within {
+		outline: var(--focus-line) solid var(--color-focus);
+	}
+	[hidden] {
+		display: none;
+	}
+	input[type="file"] {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	ul {
+		display: grid;
+		gap: var(--gap-medium);
+		list-style: none;
+	}
+	form :global(li) {
+		display: grid;
+		grid-template-columns: 1fr 2fr;
+		align-items: center;
+		gap: var(--gap-medium);
+	}
+	form :global(li img) {
+		width: 100%;
+		aspect-ratio: var(--shape-card-photo);
+		border-radius: var(--round-small);
+		object-fit: cover;
+	}
+	.done {
+		display: grid;
+		gap: var(--gap-medium);
+		padding: var(--gap-large);
+		border-radius: var(--round-large);
+		background: var(--color-panel);
+	}
+	.message {
+		white-space: pre-line;
+	}
+</style>

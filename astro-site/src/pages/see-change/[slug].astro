@@ -1,0 +1,41 @@
+---
+// The link Claude gives Rena before publishing, such as /see-change/5005-63rd-st.
+// It opens the home's page with the unpublished change on it. Only someone
+// signed in to EmDash can use it, and the page it opens stops working after an hour.
+import { decodeSlug, getEmDashEntry } from "emdash";
+import Base from "../../layouts/Base.astro";
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+if (!Astro.locals.user) {
+	return Astro.redirect(`/_emdash/admin/login?redirect=${encodeURIComponent(`/see-change/${slug}`)}`);
+}
+const { entry, error } = await getEmDashEntry("homes", slug);
+if (error) throw error;
+if (!entry) return Astro.rewrite("/404");
+---
+<Base title="See the change | Rena's Rentals" noindex>
+	<p id="see-change" data-id={entry.data.id} data-page={`/${entry.id}-details/`}>Opening the change…</p>
+</Base>
+
+<script>
+	const note = document.querySelector<HTMLElement>("#see-change")!;
+	try {
+		const response = await fetch(`/_emdash/api/content/homes/${note.dataset.id}/preview-url`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
+			body: JSON.stringify({ pathPattern: note.dataset.page }),
+		});
+		const { data } = (await response.json()) as { data: { url: string } };
+		location.replace(data.url);
+	} catch {
+		note.textContent = "The change did not open. Reload this page to try again.";
+	}
+</script>
+
+<style>
+	p {
+		padding: var(--gap-large) var(--gap-page-side);
+	}
+</style>
