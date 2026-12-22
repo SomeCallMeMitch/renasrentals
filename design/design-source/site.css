@@ -1,0 +1,20 @@
+@font-face{font-family:Figtree;src:url(figtree.woff2);font-weight:300 900}
+:root{--blue:#0050a8;--navy:#0b2748;--ink:#14263c;--soft:#4a5b70;--line:#d8e2ed;--pale:#eef5fd;--green:#0d5b36;--greenbg:#dcf2e4;--gold:#f0b13c}
+*{box-sizing:border-box;margin:0}
+body{font:400 17px/1.5 Figtree,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block;width:100%;object-fit:cover}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3{line-height:1.15;letter-spacing:-.015em;color:var(--navy);text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:10px;font-weight:650;font-size:17px;white-space:nowrap;border:1.5px solid var(--blue);color:var(--blue);background:#fff}
+.btn.p{background:var(--blue);color:#fff}
+.badge{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;background:var(--greenbg);color:var(--green);font-weight:650;font-size:15px;white-space:nowrap}
+.pic{position:relative;overflow:hidden}.pic img{height:100%}
+.arr{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 1px 6px #0003}
+.arr.l{left:14px}.arr.r{right:14px}
+.cnt{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#0b2748d9;color:#fff;border-radius:8px;padding:4px 12px;font-weight:650;font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px}
+.facts div{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;color:var(--soft)}
+.facts div+div{border-left:1px solid var(--line)}.facts b{color:var(--navy);font-weight:700}.facts svg{color:var(--blue)}
+.checks{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.checks li{display:flex;gap:10px;align-items:flex-start}.checks svg{color:var(--green);margin-top:2px}
+.play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--blue);box-shadow:0 2px 10px #0004}
