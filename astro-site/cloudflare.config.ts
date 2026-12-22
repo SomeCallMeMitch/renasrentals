@@ -11,6 +11,9 @@ export default defineConfig({
 		// without running this Worker, so a lock in here would be skipped.
 		workersDev: false,
 		previewUrls: false,
+		// Keep Cloudflare's own log of errors and computing time, without the
+		// part of an address that can hold a private link's key.
+		observability: { enabled: true, redactQueryString: true },
 		// Site imports and exports need Workers Paid; Free's 10 ms CPU limit is unsuitable for media hashing.
 		// For larger transfers, optionally set a higher CPU limit and redeploy after changing the plan or setting.
 		// limits: {
