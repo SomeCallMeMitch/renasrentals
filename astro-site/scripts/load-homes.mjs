@@ -16,6 +16,16 @@ const reset = process.argv.includes("--reset");
 // On this computer the site signs the script in by itself. Anywhere else it
 // needs an access token made in the EmDash admin.
 const client = new EmDashClient(token ? { baseUrl, token } : { baseUrl, devBypass: true });
+
+// The first run on a new computer also has to create the empty database.
+if (!token) {
+	const setup = await fetch(new URL("/_emdash/api/setup/dev-bypass", baseUrl)).catch(() => null);
+	if (!setup?.ok) {
+		console.error(`Could not set up the editor at ${baseUrl}. Is "npm run dev" running?`);
+		process.exit(1);
+	}
+}
+
 const homes = JSON.parse(await readFile(new URL("./homes.json", import.meta.url), "utf8"));
 const { items } = await client.list("homes", { limit: 100 });
 
