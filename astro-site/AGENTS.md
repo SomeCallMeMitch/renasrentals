@@ -21,7 +21,7 @@ Astro site for Cloudflare Workers with EmDash as the editor. Read `../docs/STAGE
 
 ## Rules
 
-- Do not deploy, and do not add anything that needs a paid plan or a new account, without Mitch's approval.
+- The private test site is built from branch `claude/private-test-site` only; read `../docs/PRIVATE-TEST-SITE.md` before touching it. Its Worker must have no public address. Do not deploy anywhere else, and do not add anything that needs a paid plan or a new account, without Mitch's approval.
 - Photos are one gallery block in the `photos` field, in display order. A list of photo cards (repeater) was tried and was too clumsy to reorder.
 - Every photo needs a plain, specific label that no other photo of that home has (`caption` in `scripts/homes.json`, `alt` in the gallery). Look at the photo; do not go by its file name.
 - Rena's main way to edit is chatting with Claude, with the EmDash role Author. The editor is the backup.
