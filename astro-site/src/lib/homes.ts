@@ -1,7 +1,6 @@
 // Turns one EmDash "home" record into what the pages show.
 // The homepage card and the details page both use toHome(), so a fact typed
 // once in EmDash appears the same everywhere.
-import { getImage } from "astro:assets";
 import type { EmDashCollections } from "emdash";
 
 type HomeRecord = EmDashCollections["homes"];
@@ -38,33 +37,29 @@ function photosIn(blocks: HomeRecord["photos"]) {
 		.filter((image) => image.asset?.url || image.asset?._ref);
 }
 
-async function toPhoto(
+function toPhoto(
 	image: GalleryImage,
 	address: string,
 	index: number,
 	total: number,
 	siteOrigin: string,
 	withFull: boolean,
-): Promise<Photo> {
+): Photo {
 	const path = image.asset?.url ?? `/_emdash/api/media/file/${image.asset?._ref}`;
 	// Photos are only shrunk for phones when the address is a full one.
 	const original = new URL(path, siteOrigin).href;
 	const width = image.width || 1200;
 	const height = image.height || 900;
-	const resize = async (target: number) => {
+	// The same address Astro's getImage() builds. Writing it directly saves work
+	// on every one of the photos each time a page is built.
+	const resized = (target: number) => {
 		const w = Math.min(target, width);
-		const result = await getImage({
-			src: original,
-			width: w,
-			height: Math.round((w * height) / width),
-			format: "webp",
-			layout: "none",
-		});
-		return result.src;
+		const h = Math.round((w * height) / width);
+		return `/_image?href=${encodeURIComponent(original)}&w=${w}&h=${h}&f=webp`;
 	};
-	const small = await resize(800);
+	const small = resized(800);
 	return {
-		full: withFull ? await resize(1400) : small,
+		full: withFull ? resized(1400) : small,
 		small,
 		alt: image.alt
 			? `${address}: ${image.alt}`
@@ -73,15 +68,15 @@ async function toPhoto(
 }
 
 /** The homepage cards need only the small photos, so leave `withFullPhotos` off there. */
-export async function toHome(
+export function toHome(
 	data: HomeRecord,
 	slug: string,
 	siteOrigin: string,
 	withFullPhotos = false,
 ) {
 	const images = photosIn(data.photos);
-	const photos = await Promise.all(
-		images.map((image, i) => toPhoto(image, data.address, i, images.length, siteOrigin, withFullPhotos)),
+	const photos = images.map((image, i) =>
+		toPhoto(image, data.address, i, images.length, siteOrigin, withFullPhotos),
 	);
 	const available = data.availability === "Available";
 	const size = [data.beds && `${data.beds}BR`, data.baths && `${data.baths}BA`]
@@ -126,4 +121,4 @@ export async function toHome(
 	};
 }
 
-export type Home = Awaited<ReturnType<typeof toHome>>;
+export type Home = ReturnType<typeof toHome>;

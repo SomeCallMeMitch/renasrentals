@@ -13,7 +13,7 @@ if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 if (!entry) return Astro.rewrite("/404");
 
-const home = await toHome(entry.data, entry.id, Astro.url.origin, true);
+const home = toHome(entry.data, entry.id, Astro.url.origin, true);
 const { photos } = home;
 const description = [home.title, home.shortDescription, home.rent && `${home.rent} per month`]
 	.filter(Boolean)

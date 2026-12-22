@@ -42,12 +42,20 @@ I made the same five changes through EmDash's AI connection (its "MCP server"), 
 
 ## What doesn't work yet, or isn't proven
 
-- **The free plan is a real risk.** Cloudflare's free plan allows 10 milliseconds of computing per page request. My rough measurement on this computer was 10 to 12 for these pages, including the overhead of the test setup. Finished pages are set to be stored and reused, which should spare most visitors, but that cannot be tested before the site is online. The editor and photo uploads are the likeliest to hit the limit. If they do, the paid plan starts at $5 a month.
+- **The free plan is still a risk, but a smaller one.** Cloudflare's free plan allows 10 milliseconds of computing each time the site builds a page. My rough measurement on this computer is 11 to 14, including the overhead of the test setup. See "How the site saves computing time" below for what lowers the risk. The editor and photo uploads always do live work, so they are the likeliest to hit the limit. If they do, the paid plan starts at $5 a month. Only an online test can settle it.
 - **Photo storage asks for a card.** Cloudflare's storage (R2) is free up to 10 GB, but it asks for a payment card or PayPal at sign-up.
 - **The homepage is not complete.** It has the top pictures and the home cards. It also has the short introduction from the live site. Contact, "Why a house", the comparison, video tours, questions and the final call to action are not built. The live top slider has 8 pictures and moves by itself; mine has the 4 pictures found in the repo and moves by swiping.
 - **Only two homes are loaded.** The desktop layout is plain on purpose.
 - **Videos did not play here.** The test network blocks YouTube. The window opens with the right video address.
 - **Small differences from the live phone pages.** I compared both homes' pages with the live site side by side, and the layout matches. The live header has a menu button (left out, because the notes say you wanted it removed) and a slightly different lettering style. On the live details pages "Interested in this home?" and "Share This Home" print on top of each other in my test browser; the new pages do not have that problem.
+
+## How the site saves computing time
+
+- **Finished pages are saved.** Cloudflare keeps a copy of each finished page and hands it to visitors. Its documentation says a saved copy uses none of the computing limit. Resized photos are saved too.
+- **Publishing replaces the saved copy.** I tested this on the finished build with a stand-in for Cloudflare's storage, because the real one only exists online. The second visit got the saved copy. A private draft left it alone. After publishing a new rent, the next visit to both the homepage and the details page showed the new rent.
+- **There is a safety net.** If replacing a copy ever fails, it counts as old after an hour. The next visitor may still get the old copy once while a new one is made.
+- **Each page does a little less work.** I trimmed how photo addresses are made, which saved roughly 5 percent. Most of the remaining work is EmDash and Astro themselves, so there is little more to trim.
+- **Saved pages still count as visits.** The free plan allows 100,000 requests a day, and with saving turned on, pictures and style files count too.
 
 ## Facts that disagree
 
@@ -103,4 +111,4 @@ Changes you make there stay on your computer. To put both homes back to their st
 
 ## Sources
 
-[EmDash on Cloudflare](https://developers.cloudflare.com/workers/framework-guides/web-apps/emdash/), [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/), [Cloudflare prices](https://developers.cloudflare.com/workers/platform/pricing/), [photo storage sign-up](https://developers.cloudflare.com/r2/get-started/), [photo storage prices](https://developers.cloudflare.com/r2/pricing/)
+[EmDash on Cloudflare](https://developers.cloudflare.com/workers/framework-guides/web-apps/emdash/), [saved pages](https://developers.cloudflare.com/workers/cache/), [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/), [Cloudflare prices](https://developers.cloudflare.com/workers/platform/pricing/), [photo storage sign-up](https://developers.cloudflare.com/r2/get-started/), [photo storage prices](https://developers.cloudflare.com/r2/pricing/)

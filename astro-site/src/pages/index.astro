@@ -14,7 +14,7 @@ const { entries, error, cacheHint } = await getEmDashCollection("homes", {
 });
 if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-const homes = await Promise.all(entries.map((entry) => toHome(entry.data, entry.id, Astro.url.origin)));
+const homes = entries.map((entry) => toHome(entry.data, entry.id, Astro.url.origin));
 
 const hero = [
 	{ image: nearSdsu, alt: "SDSU walk-to-campus graphic with home and campus pictures" },
