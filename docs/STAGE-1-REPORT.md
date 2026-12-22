@@ -44,10 +44,10 @@ I made the same five changes through EmDash's AI connection (its "MCP server"), 
 
 - **The free plan is a real risk.** Cloudflare's free plan allows 10 milliseconds of computing per page request. My rough measurement on this computer was 10 to 12 for these pages, including the overhead of the test setup. Finished pages are set to be stored and reused, which should spare most visitors, but that cannot be tested before the site is online. The editor and photo uploads are the likeliest to hit the limit. If they do, the paid plan starts at $5 a month.
 - **Photo storage asks for a card.** Cloudflare's storage (R2) is free up to 10 GB, but it asks for a payment card or PayPal at sign-up.
-- **The homepage is not complete.** It has the top pictures and the home cards. Contact, "Why a house", the comparison, video tours, questions and the final call to action are not built. The live top slider has 8 pictures and moves by itself; mine has the 4 pictures found in the repo and moves by swiping.
+- **The homepage is not complete.** It has the top pictures and the home cards. It also has the short introduction from the live site. Contact, "Why a house", the comparison, video tours, questions and the final call to action are not built. The live top slider has 8 pictures and moves by itself; mine has the 4 pictures found in the repo and moves by swiping.
 - **Only two homes are loaded.** The desktop layout is plain on purpose.
 - **Videos did not play here.** The test network blocks YouTube. The window opens with the right video address.
-- **No side-by-side with the live site.** I rebuilt the phone version from the live pages' code and text, but could not take live screenshots from here to compare.
+- **Small differences from the live phone pages.** I compared both homes' pages with the live site side by side, and the layout matches. The live header has a menu button (left out, because the notes say you wanted it removed) and a slightly different lettering style. On the live details pages "Interested in this home?" and "Share This Home" print on top of each other in my test browser; the new pages do not have that problem.
 
 ## Facts that disagree
 
@@ -66,7 +66,7 @@ I made the same five changes through EmDash's AI connection (its "MCP server"), 
 | 5011 | Type | Homepage says Full-Home Lease. Details page says 2400 SF House. | Full-Home Lease |
 | 5005 | Features | Homepage lists 5. Details page lists 9, including hardwood floors and balconies. | The 9 |
 | 5005 | BBQ | "Large backyard with BBQ" on one page, "Built in BBQ" on the other. | Built in BBQ |
-| Both | Walk to SDSU | "Short walk" in one place, "10-minute walk" in another. | Both, each in its own field |
+| Both | Walk to SDSU | "Short walk" in one place, "10-minute walk" in another. | Both: "10-minute" beside the rent and on the card, "Short walk" in the description |
 | Both | Parking | Home pages list 4 and 5 vehicles. The questions section says driveway parking may be billed monthly. | 4 and 5 vehicles |
 
 Two photos on the live 5011 page have "bathroom" in their file names but appear to be the kitchen photos. I labeled them as kitchen.

@@ -30,6 +30,11 @@ const hero = [
 			<img src={slide.image.src} alt={slide.alt} width={slide.image.width} height={slide.image.height} loading={i === 0 ? "eager" : "lazy"} />
 		))}
 	</div>
+	<div class="intro">
+		<p class="lead-in">Compare the homes</p>
+		<h2>Tour our Homes near SDSU</h2>
+		<p>Our homes are within easy walking distance to SDSU and a short drive to the beach and surf. Scroll down for photos, video tours and availability.</p>
+	</div>
 	<section class="homes" id="homes" aria-label="Homes">
 		{homes.map((home, i) => <HomeCard home={home} first={i === 0} />)}
 		{homes.length === 0 && <p class="empty">No homes are listed right now.</p>}
@@ -58,6 +63,14 @@ const hero = [
 		object-fit: cover;
 		scroll-snap-align: start;
 	}
+	.intro {
+		padding: var(--gap-medium) var(--gap-page-side);
+	}
+	.intro h2,
+	.lead-in {
+		font-size: var(--text-large);
+		font-weight: var(--weight-heavy);
+	}
 	.homes {
 		display: grid;
 		gap: var(--gap-between-homes);
@@ -68,6 +81,7 @@ const hero = [
 	}
 	@media (min-width: 768px) {
 		.hero,
+		.intro,
 		.homes {
 			max-width: var(--desktop-page-width);
 			margin: 0 auto;
