@@ -83,16 +83,20 @@ const hero = [
 		.hero,
 		.intro,
 		.homes {
-			max-width: var(--desktop-page-width);
+			max-width: var(--desktop-hero-width);
 			margin: 0 auto;
 		}
-		.hero {
-			max-width: var(--desktop-hero-width);
+		/* The homes line up with the top picture. On narrow screens, where the
+		   picture touches the edges, they keep a small gap. */
+		.intro,
+		.homes {
+			max-width: min(var(--desktop-hero-width), 100% - 2 * var(--gap-page-side));
+			padding-inline: 0;
 		}
 		.homes {
 			grid-template-columns: repeat(auto-fit, minmax(var(--desktop-card-width), 1fr));
 			gap: var(--desktop-gap);
-			padding: var(--desktop-gap) var(--gap-page-side);
+			padding-block: var(--desktop-gap);
 		}
 	}
 </style>

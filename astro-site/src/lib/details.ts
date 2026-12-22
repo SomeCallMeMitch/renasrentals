@@ -24,6 +24,16 @@ if (viewer && group) {
 		button.addEventListener("click", () => show(index + Number(button.dataset.step)));
 	}
 	onSwipe(viewer, (step) => show(index + step));
+	// A photo pressed on the homepage opens here: #photo-3 is the third one.
+	const openFromAddress = () => {
+		const wanted = Number(location.hash.match(/^#photo-(\d+)$/)?.[1]);
+		if (wanted >= 1 && wanted <= photos.length) {
+			show(wanted - 1);
+			if (!viewer.open) viewer.showModal();
+		}
+	};
+	openFromAddress();
+	addEventListener("hashchange", openFromAddress);
 	viewer.addEventListener("keydown", (event) => {
 		if (event.key === "ArrowRight") show(index + 1);
 		if (event.key === "ArrowLeft") show(index - 1);
