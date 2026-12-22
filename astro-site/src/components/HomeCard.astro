@@ -285,6 +285,10 @@ const total = home.photos.length;
 		.checks {
 			align-self: start;
 		}
+		/* Columns as wide as their words, so a long feature stays on one line. */
+		.checks :global(ul) {
+			grid-template-columns: auto auto;
+		}
 		.actions {
 			display: flex;
 			gap: var(--gap-button);

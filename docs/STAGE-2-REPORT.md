@@ -2,7 +2,15 @@
 
 December 22, 2026. Branch `claude/project-thread-2af9q3`, made from `claude/desktop-design`.
 
-**In short:** the desktop homepage and details page are built and match your pictures, apart from the differences listed below. The homepage on phones now has videos, common questions and contact. The phone details pages did not change by a single dot. Nothing was deployed, and `main`, the live site, the WordPress files and the other branches were not touched.
+**In short:** the desktop homepage and details page are built and match your pictures, apart from the differences listed below. The homepage on phones now has videos, common questions and contact. Phones keep their layout and now use the same font as desktop. Nothing was deployed, and `main`, the live site, the WordPress files and the other branches were not touched.
+
+## Changed after your answers
+
+- **Photos.** 5005 now starts with the five photos in your picture. 5011 starts with the counter and stools, then the front of the house, the large room and the kitchen. Your pictures only settled 5011's first photo; the next three are my choice, so that a bathroom is no longer the large photo on phones. No photo was removed.
+- **5005's features** use the shorter wording from your picture. I moved the BBQ, washer and dryer, and A/C up, so the homepage card shows the same four features as your picture, each on one line at 1440 wide.
+- **One font.** Every page uses Figtree, on phones too. Nothing runs off the screen at 390 or 360.
+
+These changes are in the starting facts (`scripts/homes.json`) on this branch. The private test site has its own copy of the homes, so it does not have them yet.
 
 ## What works
 
@@ -11,7 +19,7 @@ December 22, 2026. Branch `claude/project-thread-2af9q3`, made from `claude/desk
 - **Phone homepage:** the new sections, with Text, Call and Email buttons. I included "More room and more privacy", because it is in your phone picture.
 - **One record per home.** I changed 5005's rent to $7,555 in the editor. While it was a draft, visitors still saw $7,450 and `/see-change` showed $7,555. After publishing, the card, the details page and the "Another home" box all showed $7,555. I then put it back to $7,450.
 - **3 and 7 homes.** I used temporary test homes with awkward facts: a long name, no video, few or no photos, no rent, rented. The same card and page handled them on desktop. With an odd number of homes, the empty spot says "Not sure which home fits? Text us", as your design notes suggest. The test homes are deleted.
-- **Phones at 390 and 360 wide.** Nothing runs off the screen. I compared pictures from before and after: both details pages, and the homepage from the top through the last home card, are identical. Swiping and arrows still work.
+- **Phones at 390 and 360 wide.** Nothing runs off the screen. Before the font change, both details pages, and the homepage from the top through the last home card, were identical to stage 1. The font change kept the layout; some lines wrap differently. Swiping and arrows still work.
 - **Buttons.** I clicked through the photo viewer, video window, share, back, menu links and "See details". The text, call and email buttons carry the number and address on the live site.
 - **Saved pages.** Tested on the finished build with a stand-in for Cloudflare's storage. The second visit got the saved copy, a draft left it alone, and publishing replaced it.
 - **Type check and build** pass with no errors.
@@ -20,20 +28,16 @@ I also updated [the instruction sheet for Rena's Claude](RENA-CLAUDE-INSTRUCTION
 
 ## Where it differs from the pictures
 
-The pictures had some hand-picked photos and wording. The site shows what is in each home's record, so these differ:
+The site shows what is in each home's record, so these differ:
 
 | Place | Picture | Site |
 | --- | --- | --- |
-| 5011's card photo | Counter with stools | Photo 1, the kitchen |
-| 5005 details, photos 4 and 5 | BBQ and entry | Kitchen sink and an empty bedroom, which are next in order |
-| 5005's features | Shorter wording | The wording in the record. The card shows the first four lines, and two of them wrap |
+| 5005's card | "Large backyard with BBQ", "Dual central A/C" | "Large backyard with built-in BBQ", "Dual central A/C system", as in your details picture. The card and the page share one list |
 | Extra-person fee | "Additional fee for each additional person" | Nothing, because the fee is empty |
 | Top section | "One to six bedroom homes" | "Five to six bedroom homes", worked out from the two homes loaded. It changes by itself when more are added |
 | Name line in the header | "SDSU off-campus housing" | "SDSU Off-Campus Housing", as stored in the site settings |
 
-Moving photos and rewording features in the editor fixes the first three. Phones use the same record, so they would change too.
-
-On phones the new sections use Arial, not the design's font (Figtree). You asked for the phone cards and details page to stay as they are, and they use Arial, so this keeps one font on the page. The phone footer also keeps its current words.
+The phone footer keeps its current words.
 
 ## What doesn't work, or needs care
 
@@ -59,19 +63,16 @@ On phones the new sections use Arial, not the design's font (Figtree). You asked
 - Anything on Cloudflare itself.
 - I did not save a photo through `/add-photos` again. The page opens and lists the homes, and its working code did not change.
 
-## Questions for you
+## Question for you
 
-1. Should phones switch to the design's font too? It is a small change in `settings.css`, but it would slightly change the phone cards and details page.
-2. May I reorder the photos so the desktop pages match your pictures? For example, 5011 would lead with the counter and stools. Phones would change too.
-3. May I shorten 5005's features to the wording in your picture, such as "Living, dining and family rooms"?
-4. Still open from stage 1: 5005's baths (4 or 5), the extra-person fees, and Aug 5, 2027. I left all three as they were.
+Still open from stage 1: 5005's baths (4 or 5), the extra-person fees, and Aug 5, 2027. I left all three as they were.
 
 ## Screenshots
 
 - Side by side, your picture on the left: [homepage](stage-2-screenshots/compare-homepage.jpg), [5005 details](stage-2-screenshots/compare-5005-details.jpg)
 - Desktop at 1440: [homepage](stage-2-screenshots/desktop-1440-homepage.jpg), [5005](stage-2-screenshots/desktop-1440-5005-details.jpg), [5011](stage-2-screenshots/desktop-1440-5011-details.jpg)
 - Desktop at 1024: [homepage](stage-2-screenshots/desktop-1024-homepage.jpg), [5005](stage-2-screenshots/desktop-1024-5005-details.jpg)
-- Phone: [homepage at 390](stage-2-screenshots/phone-390-homepage.jpg), [homepage at 360](stage-2-screenshots/phone-360-homepage.jpg), [5005 at 390](stage-2-screenshots/phone-390-5005-details.jpg)
-- Tests: [3 homes](stage-2-screenshots/test-3-homes.jpg), [7 homes](stage-2-screenshots/test-7-homes.jpg)
+- Phone: [homepage at 390](stage-2-screenshots/phone-390-homepage.jpg), [homepage at 360](stage-2-screenshots/phone-360-homepage.jpg), [5005 at 390](stage-2-screenshots/phone-390-5005-details.jpg), [5011 at 390](stage-2-screenshots/phone-390-5011-details.jpg)
+- Tests, taken before the photo and feature changes: [3 homes](stage-2-screenshots/test-3-homes.jpg), [7 homes](stage-2-screenshots/test-7-homes.jpg)
 
 To run it, follow "How to run it" in the [stage 1 report](STAGE-1-REPORT.md), using this branch.

@@ -31,8 +31,13 @@ img {
 	display: block;
 	max-width: 100%;
 }
-button {
+button,
+input,
+select,
+textarea {
 	font-family: inherit;
+}
+button {
 	cursor: pointer;
 }
 :focus-visible {

@@ -12,7 +12,7 @@
 			"parking": "4 vehicles",
 			"short_description": "Large open floorplan, Parking, Short walk to SDSU",
 			"walk": "10-minute walk to SDSU",
-			"features": "Gourmet kitchen\nLiving Room + Dining Room + Family Room\nLarge backyard with Built in BBQ\nWasher and dryer\nDual Central A/C system\nHardwood Floors throughout\nCarpeted bedrooms\nUpstairs balconies\nGardener included",
+			"features": "Gourmet kitchen\nLarge backyard with built-in BBQ\nWasher and dryer\nDual central A/C system\nLiving, dining and family rooms\nHardwood floors\nCarpeted bedrooms\nUpstairs balconies\nGardener included",
 			"video_url": "https://www.youtube.com/watch?v=axuQexUtISc",
 			"apply_url": "https://renasrentals.tenantcloud.com/listing/596156",
 			"city": "San Diego, California 92115",
@@ -30,6 +30,14 @@
 			{
 				"file": "assets/property-galleries/5005/5005-03.jpg",
 				"caption": "View from the kitchen counter into the living room"
+			},
+			{
+				"file": "assets/property-galleries/5005/5005-10.jpg",
+				"caption": "Brick BBQ with white patio chair"
+			},
+			{
+				"file": "assets/property-galleries/5005/5005-12.jpg",
+				"caption": "Entry with wood front door, mirror and stairs"
 			},
 			{
 				"file": "assets/property-galleries/5005/5005-04.jpg",
@@ -56,16 +64,8 @@
 				"caption": "Patio with red pergola and wooden planters"
 			},
 			{
-				"file": "assets/property-galleries/5005/5005-10.jpg",
-				"caption": "Brick BBQ with white patio chair"
-			},
-			{
 				"file": "assets/property-galleries/5005/5005-11.jpg",
 				"caption": "Kitchen with fridge, double ovens and large counter"
-			},
-			{
-				"file": "assets/property-galleries/5005/5005-12.jpg",
-				"caption": "Entry with wood front door, mirror and stairs"
 			},
 			{
 				"file": "assets/property-galleries/5005/5005-13.jpg",
@@ -134,6 +134,18 @@
 		},
 		"photos": [
 			{
+				"file": "assets/property-galleries/5011/5011-05.jpg",
+				"caption": "Kitchen counter with four stools"
+			},
+			{
+				"file": "assets/property-galleries/5011/5011-02.jpg",
+				"caption": "Front of the house with large pine tree"
+			},
+			{
+				"file": "assets/property-galleries/5011/5011-06.jpg",
+				"caption": "Large room with wood beam ceiling and tile floor"
+			},
+			{
 				"file": "assets/property-galleries/5011/5011-01.jpg",
 				"caption": "Kitchen with wood cabinets and plain counters"
 			},
@@ -194,24 +206,12 @@
 				"caption": "Bathroom with beige tub and wood cabinet"
 			},
 			{
-				"file": "assets/property-galleries/5011/5011-06.jpg",
-				"caption": "Large room with wood beam ceiling and tile floor"
-			},
-			{
-				"file": "assets/property-galleries/5011/5011-05.jpg",
-				"caption": "Kitchen counter with four stools"
-			},
-			{
 				"file": "assets/property-galleries/5011/5011-04.jpg",
 				"caption": "Kitchen sink with plain counters, facing the stove"
 			},
 			{
 				"file": "assets/property-galleries/5011/5011-03.jpg",
 				"caption": "Side lawn with path to the door"
-			},
-			{
-				"file": "assets/property-galleries/5011/5011-02.jpg",
-				"caption": "Front of the house with large pine tree"
 			},
 			{
 				"file": "assets/uploads/20260809_130541.jpeg",

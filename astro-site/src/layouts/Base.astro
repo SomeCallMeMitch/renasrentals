@@ -4,6 +4,7 @@ import "../styles/base.css";
 import { getSiteSettingsWithCacheHint } from "emdash";
 import { createPublicPageContext } from "emdash/page";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
+import figtree from "../assets/fonts/figtree.woff2?url";
 import logo from "../assets/palm-logo.jpg";
 import Icon from "../components/Icon.astro";
 import { APPLY_URL, GENERAL_MESSAGE, PHONE_TEXT, textUrl } from "../lib/site";
@@ -41,6 +42,7 @@ const page = createPublicPageContext({
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
+		<link rel="preload" href={figtree} as="font" type="font/woff2" crossorigin />
 		<link rel="icon" href={logo.src} />
 		{noindex && <meta name="robots" content="noindex" />}
 		<EmDashHead page={page} />

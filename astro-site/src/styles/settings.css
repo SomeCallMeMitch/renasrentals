@@ -20,8 +20,8 @@
 /* PHONES, and anything that is the same on every screen */
 :root {
 	/* ---------- FONTS ---------- */
-	--font-body: Arial, sans-serif;
-	--font-heading: Arial, sans-serif;
+	--font-body: Figtree, Arial, sans-serif;
+	--font-heading: Figtree, Arial, sans-serif;
 
 	--weight-normal: 400;
 	--weight-medium: 500;
@@ -138,8 +138,6 @@
 /* DESKTOP: screens 768px and wider. A name used above gets its desktop value here. */
 @media (min-width: 768px) {
 	:root {
-		--font-body: Figtree, Arial, sans-serif;
-		--font-heading: Figtree, Arial, sans-serif;
 		--weight-strong: 650; /* buttons and badges */
 		--weight-title: 750; /* large headings */
 		--letter-title: -0.015em;

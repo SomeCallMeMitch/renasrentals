@@ -25,7 +25,7 @@ Astro site for Cloudflare Workers with EmDash as the editor. Read `../docs/STAGE
 
 ## Rules
 
-- The phone header, home cards and details page are approved as they are. After a style change, compare phone screenshots before and after.
+- The phone header, home cards and details page keep their approved layout. After a style change, compare phone screenshots before and after.
 - A second EmDash lookup adds about 5 ms of computing to a page. Avoid one where the free plan's 10 ms matters.
 - Do not deploy, and do not add anything that needs a paid plan or a new account, without Mitch's approval.
 - Photos are one gallery block in the `photos` field, in display order. A list of photo cards (repeater) was tried and was too clumsy to reorder.
